@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# 不进仓库的东西（见 README 的"不包含什么"）
+# 模拟器及其任何代码、反编译代码
+sim/
+*.dll
+*.pdb
+# 实机导出的场景快照、存档
+*.sim_state.json
+snapshots/
+*.celeste
+# 令牌和密钥
+.env
+*.key
+*token*
+# 盲测的答案文件
+answers/
+**/answer*.md
+# 只留在本机的适配脚本和原始运行输出
+local/
+runs/
+# 第三方源码的本地副本（只引用，不入库）
+ext/
+Player.cs
