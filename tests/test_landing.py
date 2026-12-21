@@ -97,3 +97,55 @@ def test_city_two_landing_relaxation():
     assert solve(7).count == 0 and solve(7).shift == (5, 3)
     assert solve(7, 5, 0).count == solve(7, 0, 3).count == 0
     assert solve(7, 5, 3).count == 154
+
+
+def test_envelopes_only_move_the_lines_by_the_measured_slack():
+    """对模拟器核对到的方向：真实位置总在理想投影前方，至多约路程的百万分之二。"""
+    flight = Flight(F(100), F(240), 6, tuple(range(6)))
+    fall = Fall(0, 0.0, 60.0)
+    ideal = Landing(flight, fall, 120, 160, 40)
+    outer = Landing(flight, fall, 120, 160, 40, envelope="outer")
+    inner = Landing(flight, fall, 120, 160, 40, envelope="inner")
+    slack = ideal.slack
+    assert 0 < slack < F(1, 1000)
+    c0, l0 = ideal._horizontal
+    c1, l1 = outer._horizontal
+    c2, l2 = inner._horizontal
+    assert (c1.low, c1.high, l1.high) == (c0.low-slack, c0.high, l0.high)
+    assert (c2.low, c2.high, l2.high) == (c0.low, c0.high-slack, l0.high-slack)
+    with pytest.raises(ValueError):
+        Landing(flight, fall, 120, 160, 40, envelope="宽")
+
+
+def test_outer_keeps_and_inner_drops_a_line_grazing_entry():
+    """入口调到"全程按住时理想位置只差十万分之一像素到近沿"：原式不收，宁宽版收。"""
+    n = 5
+    probe = Flight(F(0), F(200), n, tuple(range(n)))
+    reach = probe.position.at(0, 0)
+    start = F(120) - 3 - F(1, 2) - F(1, 10**5) - reach
+    flight = Flight(start, F(200), n, tuple(range(n)))
+    fall = Fall(0, 0.0, 100.0)
+    holds = [(0,)*n]
+    y = 0
+    counter, vy = 0.0, 100.0
+    for _ in range(n):
+        vy, _ = air_step_y(vy, False, False, 0.0, 0.0)
+        y, counter = move_axis(y, counter, vy)
+    args = (flight, fall, 120, 160, y)
+    pressed = ((0,)*n, (0,)*n)
+    assert pressed not in set(Landing(*args).solve(holds).patterns())
+    assert pressed in set(Landing(*args, envelope="outer").solve(holds).patterns())
+    assert pressed not in set(Landing(*args, envelope="inner").solve(holds).patterns())
+
+
+def test_drift_shifts_every_step_before_the_move():
+    """恒定逆风 400：每步先向后挪 2/3 像素。末步多挪 n 次，上一步多挪 n-1 次。"""
+    n = 4
+    flight = Flight(F(100), F(240), n, tuple(range(n)))
+    fall = Fall(0, 0.0, 60.0)
+    calm = Landing(flight, fall, 120, 160, 40)
+    wind = Landing(flight, fall, 120, 160, 40, drift=F(-2, 3))
+    assert wind._horizontal[0].expr.base == calm._horizontal[0].expr.base - F(2, 3)*n
+    assert wind._horizontal[1].expr.base == calm._horizontal[1].expr.base - F(2, 3)*(n-1)
+    with pytest.raises(ValueError):
+        Landing(flight, fall, 120, 160, 40, drift=-0.6667)

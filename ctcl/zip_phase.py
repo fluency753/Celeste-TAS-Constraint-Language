@@ -1,7 +1,17 @@
-"""首次外行程的时间投影。输入是玩家更新后的整数碰撞箱，不读机关内部进度。"""
+"""首次外行程的时间投影。输入是玩家更新后的整数碰撞箱，不读机关内部进度。
+
+适用条件和反例见 results/verify/zip_phase.md（对模拟器逐帧核对过）。要点：
+- "哪一次更新算碰到"在核对过的 1,086 组里全部相同。
+- position() 是理想式，在坐标很大的地方（核对到的是横坐标七万多的一块）会有一帧差 1 像素；
+  track() 按单精度一步步累加，核对过的 319 次触发全部逐帧相同。
+- 更新数只数机关真的更新了的那些帧：冻结帧不算；慢动作下等待和行程都按时间走，不适用。
+"""
 
 from dataclasses import dataclass
+from functools import cached_property
 from math import cos, pi
+
+from .float32 import DT as FLOAT_DT, f32
 
 
 @dataclass(frozen=True)
@@ -58,6 +68,35 @@ class Zip:
             return self.target
         fraction = 1 - cos((age-7)*pi/60)
         return tuple(a+round((b-a)*fraction) for a, b in zip(self.start, self.target))
+
+    @cached_property
+    def _track(self):
+        out = [self.start] * 8
+        at, pos, counter = 0.0, [self.x, self.y], [0.0, 0.0]
+        step = f32(2.0 * FLOAT_DT)
+        quarter = f32(pi / 2)
+        for _ in range(8, 38):
+            at = min(1.0, f32(at + step))
+            percent = f32(f32(-f32(cos(f32(quarter * at)))) + 1.0)
+            for i, (a, b) in enumerate(zip(self.start, self.target)):
+                to = f32(a + f32(f32(b - a) * percent))
+                counter[i] = f32(counter[i] + f32(to - pos[i] - counter[i]))
+                move = round(counter[i])              # 恰好一半时取偶数，取的是"这一步要走几像素"
+                counter[i] = f32(counter[i] - move)
+                pos[i] += move
+            out.append(tuple(pos))
+        return tuple(out)
+
+    def track(self, age):
+        """和 position() 同样的问题，按单精度一步步累加。
+
+        和理想式的区别：坐标大到单精度只剩 1/128 像素的分辨率时，目标值会正好落在半像素上，
+        这时往哪边取整要看上一步停在哪。核对到的例子：从 73704 到 73848 的块，第 19 次更新
+        理想式给 73732，游戏里是 73731。
+        """
+        if type(age) is not int or not 0 <= age <= 37:
+            raise ValueError("只支持触发更新至首次到达")
+        return self._track[age]
 
     def delay(self, pixels=1):
         """至少有一轴离开原位 pixels 像素所需的更新数。域内不可达返回 None。"""

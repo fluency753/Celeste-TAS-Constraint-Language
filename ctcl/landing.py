@@ -1,4 +1,10 @@
-"""高速飞行接静态台面。横向为理想有理数，纵向为无碰撞单精度，整体只作经验预测。"""
+"""高速飞行接静态台面。横向为理想有理数，纵向为无碰撞单精度，整体只作经验预测。
+
+适用条件和反例见 results/verify/landing.md（对模拟器逐条核对过）。要点：
+- 条件内（静态实心台、普通空中状态、全程高速、没有风和冲刺判定期等）只在"理想位置离判定线
+  不到万分之几像素"时出错；envelope 给出宁宽勿错和宁严勿多两个版本。
+- 有恒定的风时用 drift 给每步的额外位移。只在一个房间核对过，见上面的文档。
+"""
 
 from dataclasses import dataclass
 from fractions import Fraction
@@ -56,8 +62,17 @@ class Landing:
     left: int
     right: int
     top: int
+    # "ideal" 原样；"outer" 宁宽勿错（真实能落的一定在里面）；"inner" 宁严勿多（报出来的一定真能落）。
+    # 只处理横向理想投影和单精度实际值之间的差，不处理条件之外的情形（风、冲刺判定期等）。
+    envelope: str = "ideal"
+    # 每步在按速度移动之前额外挪的像素，朝前为正。恒定的风：风速 × 0.1 / 60（朝前为正）。
+    drift: Fraction = Fraction(0)
 
     def __post_init__(self):
+        if self.envelope not in ("ideal", "outer", "inner"):
+            raise ValueError("envelope 只能是 ideal、outer 或 inner")
+        if type(self.drift) not in (int, Fraction):
+            raise ValueError("drift 请用整数或 Fraction")
         f = self.flight
         if f.fixed or f.free != tuple(range(f.steps)) or f.release_limit is not None:
             raise ValueError("要求每步都能松开方向的普通高速段")
@@ -65,13 +80,31 @@ class Landing:
             raise ValueError("台面需要非空整数区间")
 
     @cached_property
+    def slack(self):
+        """真实位置比理想投影最多靠前多少像素。
+
+        每帧时长是单精度的 0.0166667，比 1/60 长约百万分之二，所以真实位移总是略大。
+        纯算术对照 5.6 万组（1 到 30 步、速度不超过 400）：差值恒为正，且不超过路程的 2.01e-6 倍。
+        这里取 2.1e-6 倍再加百万分之一像素。
+        """
+        travel = self.flight.position.at(0, 0) - self.flight.x
+        return abs(travel) * Fraction(21, 10**7) + Fraction(1, 10**6)
+
+    @cached_property
     def _horizontal(self):
-        # x[n-1] = x[n] - v[n]/60，仍只用松键次数和权重和。
-        x, v = self.flight.position, self.flight.speed
-        prev = Linear(x.base-v.base*DT, x.count-v.count*DT, x.weight-v.weight*DT)
+        # x[n-1] = x[n] - v[n]/60，仍只用松键次数和权重和。每步先挪 drift，再按速度走。
+        n = self.flight.steps
+        x, v = self.flight.position.plus(self.drift*n), self.flight.speed
+        prev = Linear(x.base-v.base*DT-self.drift, x.count-v.count*DT, x.weight-v.weight*DT)
         half = Fraction(1, 2)
-        return (Band("末步台面重叠", x, self.left-3-half, self.right+3+half),
-                Band("上步尚未踏上", prev, high=self.left-3-half))
+        near, far, late = self.left-3-half, self.right+3+half, self.left-3-half
+        if self.envelope == "outer":      # 理想差一点没到近沿的，真实可能已经到了
+            near -= self.slack
+        elif self.envelope == "inner":    # 理想差一点没过远沿、上一步差一点没踏上的，真实可能已经过了
+            far -= self.slack
+            late -= self.slack
+        return (Band("末步台面重叠", x, near, far),
+                Band("上步尚未踏上", prev, high=late))
 
     @cached_property
     def _groups(self):

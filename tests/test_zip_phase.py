@@ -52,3 +52,21 @@ def test_reverse_queries():
     for x in range(1, 137):
         earliest = HORIZONTAL.delay(x)
         assert HORIZONTAL.position(earliest-1)[0] < HORIZONTAL.x+x <= HORIZONTAL.position(earliest)[0]
+
+
+def test_stepwise_track_matches_ideal_at_small_coordinates():
+    """对模拟器逐帧核对过的八块里，坐标不大的七块两种算法相同。这里放其中三块。"""
+    for block in (Zip(848, -472, 24, 16, 920, -480), Zip(1128, -760, 32, 16, 1128, -840),
+                  Zip(3312, -2016, 24, 40, 3448, -2016)):
+        assert [block.track(age) for age in range(38)] == [block.position(age) for age in range(38)]
+        assert block.track(7) == block.start and block.track(37) == block.target
+
+
+def test_stepwise_track_differs_at_large_coordinates():
+    """告别章的一块：第 19 次更新理想式多 1 像素。73731 是模拟器里读到的值。"""
+    block = Zip(73704, -10416, 32, 16, 73848, -10416)
+    assert block.position(19) == (73732, -10416)
+    assert block.track(19) == (73731, -10416)
+    assert [age for age in range(38) if block.track(age) != block.position(age)] == [19]
+    with pytest.raises(ValueError):
+        block.track(38)
