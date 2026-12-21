@@ -1,0 +1,65 @@
+{
+ "contract": "dash_horizontal",
+ "title": "平冲：空中水平冲刺",
+ "clock": "输入帧 15 个，其中冻结 3 个，所以计时帧是 12 个。",
+ "domain": [
+  "起点是普通状态、在空中、没蹲，有至少 1 次冲刺，冲刺冷却为 0",
+  "全程不碰任何地形和实体；脚下 3 像素内没有地面，附近没有单向平台",
+  "按下冲刺后的前 5 帧方向键不变（冲刺方向在冻结结束那一帧才定）",
+  "方向键是左、右或不按（不按时朝面对的方向冲）；不按上、下、跳、抓",
+  "冲前横速在 ±400 以内，纵速在 -200 到 160 之间",
+  "没拿东西，不在水里，房间没有风"
+ ],
+ "seed": 20261220,
+ "sites": [
+  "4A a-00",
+  "告别章 intro-00-past"
+ ],
+ "cases": 110000,
+ "bit_exact": 110000,
+ "frames_bit_exact": 1650000,
+ "counterexamples": 0,
+ "out_of_domain": 0,
+ "counterexample_fields": {},
+ "by_kind": {
+  "边界 / boundary / 4A a-00": 5000,
+  "边界 / boundary / 告别章 intro-00-past": 5000,
+  "随机 / dash / 4A a-00": 50000,
+  "随机 / dash / 告别章 intro-00-past": 50000
+ },
+ "mutants": {
+  "冲刺速度只保持 9 帧": {
+   "caught_in_cases": 110000,
+   "caught": true
+  },
+  "冲刺速度保持 11 帧": {
+   "caught_in_cases": 110000,
+   "caught": true
+  },
+  "只冻结 2 帧": {
+   "caught_in_cases": 110000,
+   "caught": true
+  },
+  "不保留更快的冲前横速": {
+   "caught_in_cases": 22220,
+   "caught": true
+  },
+  "按下冲刺那一帧先扣一帧摩擦": {
+   "caught_in_cases": 22220,
+   "caught": true
+  }
+ },
+ "real_deviation_max": {
+  "位移/精确常数": 2.7366453693444814e-06,
+  "位移/理想常数": 0.00013750301071169257
+ },
+ "real_deviation_by_frames": {
+  "位移/精确常数": {
+   "15": 2.7366453693444814e-06
+  },
+  "位移/理想常数": {
+   "15": 0.00013750301071169257
+  }
+ },
+ "seconds": 47.0
+}

@@ -67,6 +67,12 @@ CONSTS = [
     _c("DashCooldown", ".2f", "2/10", 79, "s", "冲刺冷却"),
     _c("DashRefillCooldown", ".1f", "1/10", 80, "s", "冲刺后多久才能在地面恢复冲刺"),
     _c("DashAttackTime", ".3f", "3/10", 84, "s", "冲刺判定（可蹭墙跳等）的持续时间"),
+    _c("ReboundSpeedX", "120f", "120", 92, "px/s", "冲刺撞上会反弹的块时的横速"),
+    _c("ReboundSpeedY", "-120f", "-120", 93, "px/s", "同上，纵速"),
+    _c("ReboundVarJumpTime", ".15f", "15/100", 94, "s", "同上，之后的可变跳时间"),
+    _c("LiftYCap", "-130f", "-130", 124, "px/s", "从运动的块上得到的向上速度的上限"),
+    _c("LiftXCap", "250f", "250", 125, "px/s", "从运动的块上得到的横向速度的上限"),
+    _c("SpacePhysicsMult", ".6f", "6/10", 2782, "倍数", "太空房间里最大横速和重力的系数"),
 ]
 
 BY_NAME = {c.name: c for c in CONSTS}
