@@ -20,7 +20,8 @@
 
 | 内容 | 位置 | 状态 |
 |---|---|---|
-| 总方针、流程、风险 | [`docs/policy.md`](docs/policy.md) | 第一版 |
+| 主材料：来历、审查结论、设计、路线、风险的完整版 | [`docs/guide.md`](docs/guide.md) | 开工前起草，随进展加后注 |
+| 总方针、流程、风险（短版） | [`docs/policy.md`](docs/policy.md) | 第一版 |
 | 可信度规则：每个结论带两个标签 | [`spec/confidence.md`](spec/confidence.md) | 第一版 |
 | 口径：计时帧和输入帧、每帧顺序、浮点 | [`docs/conventions.md`](docs/conventions.md) | 随测量更新 |
 | 常数表：31 个常数，对公开源码和模拟器各核对一遍 | [`docs/constants.md`](docs/constants.md)、`ctcl/constants.py` | 阶段 0 完成 |
@@ -58,7 +59,7 @@ python -m pytest -q                        # 全部测试
 ## 目录
 
 ```
-docs/        方针、来历、口径、常数表、路线、术语表
+docs/        主材料、方针、来历、口径、常数表、路线、术语表
 spec/        可信度规则、小语言草案
 ctcl/        Python 包：常数、浮点工具、逐帧的物理规则
 contracts/   运动契约（现有三条）和以后的机关关系
