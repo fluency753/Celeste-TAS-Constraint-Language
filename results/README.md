@@ -10,3 +10,4 @@
 - `phase2/`：[状态窗口的求解与回放](phase2/report.md)。含局部耗时、零命中迁移、跨房误判和扩域复测。
 - `intent/`：[1A 连续三房的验证后交接稿](intent/report.md)。含早出但失配、机关相位与保速恢复时刻。
 - `calibration/`：[拉链块时序与跨房判卷校准](calibration/report.md)。已知机关正例、20 项交叉对照和双房回放。
+- `parent_first/`：[7A 只读改前稿的五房试验](parent_first/report.md)。含零收益排序、历史差分与揭晓后的条件推导。
