@@ -48,6 +48,7 @@ def rotate(groups):
 
 def schedule(proposals, focus=()):
     """逐房轮转。给出优先区时，优先区与其余候选交替；重叠归首个区，去重后不丢候选。"""
+    focus = tuple(focus)
     priority = [[] for _ in focus]
     other = {}
     seen = set()

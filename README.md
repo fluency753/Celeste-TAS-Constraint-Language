@@ -34,6 +34,7 @@
 | 阶段 2 从运动和地图推导状态窗口 | [1A 两墙与右台](cases/1a_room2_release/README.md)、[2A 墙角](cases/corner_2a/README.md)、[实测边界](results/phase2/report.md) | 限定范围通过 |
 | 连续意图稿：上游动作怎样改变下游的可用时机 | [1A 三房分段](cases/city_chain/route.md)、[改前预测](cases/city_chain/README.md)、[验证及失败交接](results/intent/report.md) | 开发原型，未通过完整阶段 3 |
 | 交接前校准：从推距反查触发、保留慢首房 | [时序](ctcl/zip_phase.py)、[判卷](ctcl/continuation.py)、[交叉对照](results/calibration/report.md) | 已知历史，未验证自主选点 |
+| 7A 改前五房：意图选点与同池轮转 | [初稿](cases/summit_parent/route.md)、[预测](cases/summit_parent/README.md)、[揭晓与漏项](results/parent_first/report.md) | 开发区内选点；模拟到 c-08 |
 | M1 历史细改：准备动作花一帧，能否在下次冲刺前赚回来 | [窗口说明](cases/retime_2a/README.md)、[结果与反例](results/m1/report.md) | 已知答案开发题 |
 | M2 历史覆盖与跨冲刺调时：同分的准备动作是否能换来下游提前 | [3A 窗口](cases/relay_3a/README.md)、[覆盖和样例](results/m2/report.md) | 已知答案开发题 |
 | 小语言草案 | [`spec/language-draft.md`](spec/language-draft.md) | 草案 |
@@ -61,6 +62,7 @@ python -m cases.1a_room2_release.route     # 从运动构造具名条件
 python -m cases.corner_2a                  # 固定末速，枚举修正分支
 python -m cases.city_chain                  # 三房意图与条件预测；--at 双借 反查依赖
 python -m cases.zip9                        # 从目标推距反求触发截止
+python -m cases.summit_parent               # 7A 五房；--after 查看揭晓后的查询
 python -m pytest -q                        # 全部测试
 ```
 
