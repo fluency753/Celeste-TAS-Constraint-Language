@@ -1,8 +1,8 @@
 # Celeste TAS Constraint Language（暂名）
 
-> **开发中，未完成。** 目前做完了阶段 0 和阶段 1：有常数表、口径、可信度规则、一个最小例子、
-> 三条对模拟器验过的运动契约和一个对拍台。[M1](results/m1/report.md) 另有一条可执行的调时查询，
-> 能在限定范围内找细改、回放并生成窗口说明。还没有通用语言。
+> **开发中，未完成。** [阶段 2](results/phase2/report.md) 已有可运行的状态窗口查询：
+> 给定一段运动的前提和后续接触条件，可以数出可行按法、还原按键、解释模型内的冲突。
+> 目前只覆盖有限的水平高速段和短脉冲，还不是通用路线求解器。
 
 把《蔚蓝》TAS 的动作写成带前提的数学关系，交给求解器，回答三个问题：
 
@@ -31,6 +31,7 @@
 | 三条运动契约：高速飞行、普通跳、平冲 | [`contracts/`](contracts/) | 各 11 万例对拍无反例；适用范围很窄 |
 | 对拍台：契约和模拟器逐帧逐位比较 | [`harness/`](harness/) | 可用；需要自备模拟器 |
 | 阶段 1 的报告和盲测 | [`results/phase1/`](results/phase1/) | 完成 |
+| 阶段 2 从运动和地图推导状态窗口 | [1A 两墙与右台](cases/1a_room2_release/README.md)、[2A 墙角](cases/corner_2a/README.md)、[实测边界](results/phase2/report.md) | 限定范围通过 |
 | M1 历史细改：准备动作花一帧，能否在下次冲刺前赚回来 | [窗口说明](cases/retime_2a/README.md)、[结果与反例](results/m1/report.md) | 已知答案开发题 |
 | M2 历史覆盖与跨冲刺调时：同分的准备动作是否能换来下游提前 | [3A 窗口](cases/relay_3a/README.md)、[覆盖和样例](results/m2/report.md) | 已知答案开发题 |
 | 小语言草案 | [`spec/language-draft.md`](spec/language-draft.md) | 草案 |
@@ -54,6 +55,8 @@
 ```
 pip install z3-solver pytest
 python cases/1a_room2_release/model.py     # 最小例子
+python -m cases.1a_room2_release.route     # 从运动构造具名条件
+python -m cases.corner_2a                  # 固定末速，枚举修正分支
 python -m pytest -q                        # 全部测试
 ```
 
