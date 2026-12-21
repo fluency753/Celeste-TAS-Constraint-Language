@@ -32,6 +32,7 @@
 | 对拍台：契约和模拟器逐帧逐位比较 | [`harness/`](harness/) | 可用；需要自备模拟器 |
 | 阶段 1 的报告和盲测 | [`results/phase1/`](results/phase1/) | 完成 |
 | M1 历史细改：准备动作花一帧，能否在下次冲刺前赚回来 | [窗口说明](cases/retime_2a/README.md)、[结果与反例](results/m1/report.md) | 已知答案开发题 |
+| M2 历史覆盖与跨冲刺调时：同分的准备动作是否能换来下游提前 | [3A 窗口](cases/relay_3a/README.md)、[覆盖和样例](results/m2/report.md) | 已知答案开发题 |
 | 小语言草案 | [`spec/language-draft.md`](spec/language-draft.md) | 草案 |
 | 路线和测试方法 | [`docs/roadmap.md`](docs/roadmap.md) | — |
 | 术语表 | [`docs/glossary.md`](docs/glossary.md) | — |
