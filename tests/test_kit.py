@@ -1,0 +1,138 @@
+"""给智能体用的只读工具包：能组装、不泄漏、自检通过、穷举和逐条硬算一致。"""
+import json
+import os
+import random
+import shutil
+import stat
+import subprocess
+import sys
+from itertools import product
+
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import build_kit  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def kit(tmp_path_factory):
+    out = str(tmp_path_factory.mktemp("kit") / "ctk-kit")
+    build_kit.build(out, "2000-01-01")
+    sys.path.insert(0, out)
+    yield out
+    sys.path.remove(out)
+
+
+def run(kit, *args):
+    done = subprocess.run([sys.executable, "-B", os.path.join(kit, "run.py"), *args], capture_output=True, text=True, encoding="utf-8")
+    return done.returncode, done.stdout
+
+
+def test_selftest_and_every_example(kit):
+    code, out = run(kit, "selftest")
+    assert code == 0 and json.loads(out)["failed"] == []
+    assert json.loads(out)["cases"] == len(os.listdir(os.path.join(kit, "examples"))) >= 7
+    assert run(kit, "no-such-command")[0] == 2
+    code, out = run(kit, "air-reach", '{"start": {"px": 0, "vx": 0}, "frames": 500}')
+    assert code == 1 and "error" in json.loads(out)
+
+
+def test_unverified_functions_are_not_shipped(kit):
+    core = os.path.join(kit, "ctk", "core")
+    assert sorted(os.listdir(core)) == ["__init__.py", "bounce_block.py", "constants.py", "float32.py",
+                                         "landing.py", "moments.py", "physics.py", "zip_phase.py"]
+    text = {n: open(os.path.join(core, n), encoding="utf-8").read() for n in os.listdir(core)}
+    assert "def track" in text["zip_phase.py"] and "def touches" in text["zip_phase.py"]
+    for gone in ("def position", "def delay", "def trigger_by", "def forecast", "class Activation"):
+        assert gone not in text["zip_phase.py"]
+    assert "correct_right" not in text["moments.py"] and "SOURCE" not in text["constants.py"]
+    assert not os.path.exists(os.path.join(kit, "ctk", "core", "flight_check.py"))
+
+
+def test_leak_check_catches_planted_text(kit, tmp_path):
+    assert build_kit.leak_check(kit) == []
+    copy = str(tmp_path / "copy")
+    shutil.copytree(kit, copy)
+    planted = ["在 4A 那间房", "房间 a-02 里", "提交 ae879f4 之后", "见 results/verify", "这里省 2 帧", "照着人类 TAS 改", "题库里的题"]
+    for i, line in enumerate(planted):
+        path = os.path.join(copy, f"note{i}.md")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(line + "\n")
+        assert [hit for hit in build_kit.leak_check(copy) if hit[0] == f"note{i}.md"], line
+        os.remove(path)
+    assert build_kit.leak_check(copy) == []
+
+
+def test_runs_from_a_read_only_directory(kit, tmp_path):
+    if os.name == "nt":
+        pytest.skip("只在类 Unix 上测只读目录")
+    copy = str(tmp_path / "ro")
+    shutil.copytree(kit, copy)
+    for base, dirs, names in os.walk(copy):
+        for n in names:
+            os.chmod(os.path.join(base, n), stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
+        os.chmod(base, stat.S_IRUSR | stat.S_IXUSR)
+    try:
+        code, out = run(copy, "selftest")
+        assert code == 0 and json.loads(out)["failed"] == []
+        assert not any("__pycache__" in base for base, _, _ in os.walk(copy))
+    finally:
+        for base, dirs, names in os.walk(copy):
+            os.chmod(base, stat.S_IRWXU)
+
+
+def test_enumeration_matches_brute_force(kit):
+    """两轴分开、带剪枝的穷举，和把每种按法老老实实算一遍，得到的到达状态和按法数必须一样。"""
+    from ctk import air
+    rng = random.Random(20261221)
+    for _ in range(40):
+        n = rng.randint(1, 7)
+        start = {"px": rng.randint(-50, 50), "cx": rng.uniform(-0.5, 0.5), "vx": rng.uniform(-330, 330),
+                 "py": rng.randint(-50, 50), "cy": rng.uniform(-0.5, 0.5), "vy": rng.uniform(-190, 158),
+                 "var_timer": rng.choice([0.0, rng.uniform(0, 0.2)]), "var_speed": -105.0, "auto_jump": rng.random() < 0.3}
+        xs, ys = {}, {}
+        for moves in product((-1, 0, 1), repeat=n):
+            row = air.run(start, [(m, 0) for m in moves])[-1]
+            key = (row["px"], row["cx"], row["vx"])
+            xs[key] = xs.get(key, 0) + 1
+        for held in product((0, 1), repeat=n):
+            row = air.run(start, [(0, h) for h in held])[-1]
+            key = (row["py"], row["cy"], row["vy"], row["var_timer"])
+            ys[key] = ys.get(key, 0) + 1
+        target = rng.choice(sorted(k[0] for k in xs)) + rng.randint(-1, 1)
+        want = {k: v for k, v in xs.items() if target <= k[0] <= target + 1}
+        res, layers, hits = air.reach_x(start, n, {"final": [target, target + 1]})
+        assert {k: v[2] for k, v in hits.items()} == want and res["feasible"] == bool(want)
+        if want:
+            plan = air.backtrack(layers, sorted(hits)[0])
+            row = air.run(start, [(m, 0) for m in plan])[-1]
+            assert (row["px"], row["cx"], row["vx"]) == sorted(hits)[0]
+        else:
+            far = max(k[0] + k[1] for k in xs)
+            near = min(k[0] + k[1] for k in xs)
+            assert res["farthest"] == far and res["nearest"] == near
+        res, layers, hits = air.reach_y(start, n, {})
+        assert {k: v[2] for k, v in hits.items()} == ys
+
+
+def test_shipped_formulas_equal_the_repository_ones(kit):
+    from ctcl import bounce_block as b0, physics as p0, zip_phase as z0
+    from ctk.core import bounce_block as b1, physics as p1, zip_phase as z1
+    rng = random.Random(7)
+    for _ in range(2000):
+        v, m = rng.uniform(-400, 400), rng.choice((-1, 0, 1))
+        assert p0.air_step_x(v, m) == p1.air_step_x(v, m)
+        args = (rng.uniform(-200, 200), rng.random() < .5, rng.random() < .3, rng.choice([0.0, 0.1]), -105.0)
+        assert p0.air_step_y(*args) == p1.air_step_y(*args)
+        pos = (rng.randint(-99999, 99999), rng.uniform(-.5, .5), rng.uniform(-400, 400))
+        assert p0.move_axis(*pos) == p1.move_axis(*pos)
+    for _ in range(50):
+        box = (rng.randint(-80000, 80000), rng.randint(-9000, 9000), 8 * rng.randint(1, 6), 8 * rng.randint(1, 6))
+        to = (box[0] + rng.randint(-200, 200), box[1] + rng.choice([0, rng.randint(-200, 200)]) or box[1] + 8)
+        if to != box[:2]:
+            assert [z0.Zip(*box, *to).track(a) for a in range(38)] == [z1.Zip(*box, *to).track(a) for a in range(38)]
+        px = box[0] + rng.randint(-3, box[2] + 3)
+        one, two = b0.Block(*box).bounce(px, box[1]), b1.Block(*box).bounce(px, box[1])
+        assert one.dir == two.dir and one.last_age == two.last_age
+        assert all(one.position(a) == two.position(a) and one.lift(a) == two.lift(a) for a in range(one.last_age + 1))

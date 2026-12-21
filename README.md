@@ -37,6 +37,7 @@ python -m pytest -q                        # 全部测试
 
 - `ctcl/`：物理、可组合查询、回放判据及实验辅助模块。`contracts/` 是单项运动契约，
   `harness/` 负责对拍，`tests/` 做回归；`tools/` 与 `proofs/` 用于核对和证明。
+- `kit/`：给智能体用的只读工具包的源，只带核对过的公式和查询命令，[打包和部署说明](kit/BUILD.md)。
 - `cases/`：具体场景的模型与静态说明；`results/`：结论和反例。历史例子不作为独立盲题。
 - `docs/`：[开工前设计](docs/guide.md)、[术语](docs/glossary.md)与研究进度。
   `spec/` 的[语法草案](spec/language-draft.md)不是现有 API。

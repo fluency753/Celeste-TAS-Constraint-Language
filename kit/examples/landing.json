@@ -1,0 +1,5 @@
+{"flight": {"x": "1/4", "vx": 200, "steps": 3},
+ "fall": {"y": 0, "counter": 0.0, "vy": 15.0},
+ "platform": {"left": 14, "right": 22, "top": 3},
+ "min_speed": 150,
+ "samples": 3}
