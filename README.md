@@ -15,6 +15,7 @@
 | [协作者审阅与阶段判据](docs/roadmap.md) | 当前判断、待复核问题、尚未过关的阶段 |
 | [结果与反例索引](results/README.md) | 按问题找证据、代码、旧试验和适用范围 |
 | [双轴落台查询](results/contact/report.md) | 从旧稿和静态台面求原时限和提前一帧的解集；含漏判和成本对照 |
+| [公式核对总览](results/verify/README.md) · [交接记录](docs/handoff.md) | 每条公式什么时候能信、反例是什么；轮流接手时先读交接 |
 | [总方针](docs/policy.md) · [可信度](spec/confidence.md) · [计时与浮点](docs/conventions.md) | 哪些结论可用于排除，哪些只能建议先试 |
 
 ## 怎么跑
