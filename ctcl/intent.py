@@ -79,6 +79,20 @@ class Route:
             raise KeyError(name)
         return tuple(b.name for b in beats if b.name in required and b.name != name)
 
+    def focus(self, name):
+        """先列直接读写关系，保留更远的链供回退。"""
+        beats = [b for v in self.visits for b in v.beats]
+        current = {b.name: b for b in beats}[name]
+        next_steps = [b.name for b in beats if name in b.needs]
+        return "\n".join((
+            f"{name}：{current.observation}",
+            f"用途假设：{current.purpose}",
+            "先回看：" + ("、".join(current.needs) or "入口"),
+            "先复核：" + ("、".join(next_steps) or "后文"),
+            "完整上游：" + "、".join(self.upstream(name)),
+            "完整下游：" + "、".join(self.affected(name)),
+        ))
+
     def markdown(self, *, prose=False):
         lines = [f"版本：{self.revision}", ""]
         for v in self.visits:

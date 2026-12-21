@@ -1,22 +1,40 @@
 """不需要模拟器、游戏或历史答案。"""
 import argparse
+from pathlib import Path
 
 from . import BOUNCE, GRAB, HOP, PUSH, ROUTE, approach, finish, top_y
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--prose", action="store_true", help="同一分段改为段落形式")
-    parser.add_argument("--at", help="按段名查依赖，例：双借")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--prose", action="store_true", help="同一分段改为段落形式")
+    mode.add_argument("--at", help="按段名查依赖，例：双借")
+    mode.add_argument("--export", action="store_true", help="从 D0 数据重建静态稿 route.md")
     args = parser.parse_args()
+    if args.export:
+        Path(__file__).with_name("route.md").write_text(document(), encoding="utf-8")
+        return
     if args.at:
         try:
-            print("回看：", "、".join(ROUTE.upstream(args.at)))
-            print("改动后复核：", "、".join(ROUTE.affected(args.at)))
+            print(ROUTE.focus(args.at))
         except KeyError:
             parser.error("段名不存在")
         return
-    print(ROUTE.markdown(prose=args.prose))
+    print(document(prose=args.prose), end="")
+    predictions()
+
+
+def document(*, prose=False):
+    return ("# 1A 连续三房 · D0 分段稿\n\n"
+            "[口径与改前预测](README.md) · [改键复核与交接 D1](../../results/intent/report.md)\n\n"
+            "按 `python -m cases.city_chain --export` 从同一数据生成。"
+            "观测为模拟轨迹（内包络，抽样）；用途为解释假设（经验近似，未证）。"
+            "输入按房内一基编号，末计时不含冻结。两房之间另计 40 转场。\n\n"
+            + ROUTE.markdown(prose=prose))
+
+
+def predictions():
     print("## 原路线条件预测（经验近似，未验证，不剪枝）\n")
     for label, query in zip(("8 末墙", "8 末墙及出口", "9 冲线"), (*approach(), finish())):
         print(f"- {label}：{sum(query.groups().values())} 种")
