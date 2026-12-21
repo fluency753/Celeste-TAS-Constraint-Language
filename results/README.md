@@ -1,13 +1,42 @@
-# 结果
+# 结果与反例索引
 
-每次运行的结论和证据摘要，按阶段分目录。原始逐帧数据和调用模拟器的脚本不进仓库。
+[首页](../README.md) · [当前决策与审阅顺序](../docs/roadmap.md) · [可信度规则](../spec/confidence.md)
 
-- `phase0/`：15 条密封预测（`predictions.md`）、揭晓（`reveal.md`）、汇总数据（`reveal_summary.json`）。
-- `phase1/`：阶段报告（`report.md`）；三条契约各自的对拍统计（`<契约名>/summary.json`）；
-  盲测的预测（`blind_predictions.md`）和揭晓（`blind_reveal.md`）。
-- `m1/`：[历史细改与跨事件调时](m1/report.md)。已知答案对照，含未兑现的局部提前。
-- `m2/`：[历史覆盖和跨冲刺调时](m2/report.md)。分开报告提交说明、章时标注和单房/双房模拟移植。
-- `phase2/`：[状态窗口的求解与回放](phase2/report.md)。含局部耗时、零命中迁移、跨房误判和扩域复测。
-- `intent/`：[1A 连续三房的验证后交接稿](intent/report.md)。含早出但失配、机关相位与保速恢复时刻。
-- `calibration/`：[拉链块时序与跨房判卷校准](calibration/report.md)。已知机关正例、20 项交叉对照和双房回放。
-- `parent_first/`：[7A 只读改前稿的五房试验](parent_first/report.md)。含零收益排序、历史差分与揭晓后的条件推导。
+报告记录当时的判断，不是并行的路线图。按问题查下面三组；原路径、试验顺序和失败记录保留。
+这里不存原始逐帧数据或调用私有模拟器的脚本。
+
+## 目前可复算的数学问题
+
+| 要核对的问题 | 入口 | 能说明什么、不能说明什么 |
+|---|---|---|
+| 高速段怎样压缩，什么条件冲突？ | [松键矩与具名约束](../ctcl/moments.py) · [1A 两墙](../cases/1a_room2_release/README.md) · [阶段 2](phase2/report.md) | 固定动作族内反求 15 种。扩域 78 种也可由保持旧松键数得到，不能单凭对全枚举的加速认定净收益 |
+| 墙角和竖直状态怎样影响接续？ | [2A 取整分支](../cases/corner_2a/README.md) · [短脉冲](../ctcl/pulse.py) · [对照](phase2/report.md) | 不能把单轴优势直接推到下房。3A 的高效筛选使用了已知答案选出的目标 |
+| 时间缩短时还能落到同一平台吗？ | [协议](contact/protocol.md) · [推导与对照](contact/report.md) · [求解](../ctcl/landing.py) · [自检](../ctcl/flight_check.py) | 能算双轴联合解和模型内入口偏移。存在整窗漏判，适用性检查未获证明 |
+| 提前触发能否改变机关位置？ | [首程时间关系](../ctcl/zip_phase.py) · [拉链块对照](calibration/report.md) | `python -m cases.zip9`。只算首程，不能把所有机关当固定延迟；触发与兑现分开 |
+
+物理基础：[阶段 0 预测](phase0/predictions.md)与[揭晓](phase0/reveal.md)核对常数、计时和源码差异。
+[阶段 1](phase1/report.md)的[三条契约](../contracts/README.md)各 11 万例对拍，仍有
+[盲测暴露的前提](phase1/blind_reveal.md)。逐步运动核对通过不代表接触组合已通过。
+
+## 评测材料与对照
+
+| 资料 | 能拿来做什么 | 使用限制 |
+|---|---|---|
+| [M1 单房调时](m1/report.md) · [2A 例](../cases/retime_2a/README.md) | [按键调时](../ctcl/retime.py)和[固定出口判据](../ctcl/windows.py) | 老判据先要求本房提早，不能用于跨房剪枝 |
+| [M2 历史样例](m2/report.md) · [3A 例](../cases/relay_3a/README.md) | [历史形状](../ctcl/history.py)、[跨冲刺调时](../ctcl/relay.py)，开发反例和动作族覆盖 | 81 项有相关性，非细节优化全集；按键形状不等于路线，原样覆盖不等于求解成功率 |
+| [跨房复核](calibration/report.md) | [按后文兑现判卷](../ctcl/continuation.py) | 与 M2 的双房数据重叠。入口重对齐后的 35 例有 19 例首房未领先，不能把两次统计相加 |
+
+## 已归档的选点与交接试验
+
+这些试验保留为静态稿示例和失败诊断。不以作者猜中历史改法的次数评价数学求解器。
+
+- [1A 三房分段](../cases/city_chain/route.md) → [事前判断](../cases/city_chain/README.md) →
+  [事后复核](intent/report.md) → [校准](calibration/report.md)。`python -m cases.city_chain`。
+  [段落依赖](../ctcl/intent.py)能定位假设，不保证接续。第 9 房早出没有接通 `9b`。
+- [7A 五房分段](../cases/summit_parent/route.md) → [事前判断](../cases/summit_parent/README.md) →
+  [揭晓后推导](parent_first/report.md)。`python -m cases.summit_parent --after`。
+  [排序器](../ctcl/ordering.py)的共同池没有解；揭晓后另换动作域，不能归功于排序。
+  高度缺口是条件推导，回冲前花库存只是一种实现。只验至 `c-08`。
+
+新增结果先归入已有问题；结果改变判断时同时更新[路线图](../docs/roadmap.md)。
+在旧报告旁加更正，不覆盖试改前预测。每次报告注明来源版本、适用域、失败、对照成本和验证终点。
