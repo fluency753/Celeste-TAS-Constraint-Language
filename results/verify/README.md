@@ -19,6 +19,7 @@
 | 落台查询（`ctcl/landing.py`） | 597,584 种按法里漏了 7 种，全在"离判定线不到万分之一像素"的一个入口上；多报 0 | 风里整窗错；水平冲刺判定期内两头都错 | 有：`envelope="outer"`，核对过不漏 | [landing.md](landing.md) |
 | 拉链块首程（`ctcl/zip_phase.py`） | 哪一帧触发：1,086 组全同。位置：9 块里 8 块全同 | 横坐标七万多的一块有一帧差 1 像素 | 有：`track()`，319 次触发逐帧全同 | [zip_phase.md](zip_phase.md) |
 | 高速段的理想投影（`ctcl/moments.py` 的 `Flight`） | 真实位置总在理想值前方，至多路程的百万分之二 | 同"空中横速"的条件外情形 | 有：按上面这个差给界 | [moments.md](moments.md) |
+| 弹跳块，火模式（`ctcl/bounce_block.py`，这一轮新写） | 踩没踩到 1,500 组全同；方向、12 次蓄力、逐帧位置、结束时刻 1,076 组全同 | 蓄力期间人在块上走动，方向和时间都会变 | 借速有（上下 0.04）；走动的情形没有 | [bounce_block.md](bounce_block.md) |
 
 "条件内"的意思见各详表的"适用条件"一栏。上表每个数字都是实测；"为什么"一栏里凡是推断的，详表里单独标了。
 
@@ -62,7 +63,7 @@
 不需要模拟器的部分进了自动测试：
 
 ```sh
-python -m pytest -q tests/test_landing.py tests/test_zip_phase.py
+python -m pytest -q tests/test_landing.py tests/test_zip_phase.py tests/test_bounce_block.py
 ```
 
 里面有宁宽版和宁严版的判定线、每步漂移的记法、拉链块两种算法在大坐标上的差别。
