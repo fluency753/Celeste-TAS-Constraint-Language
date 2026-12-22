@@ -13,6 +13,9 @@
 | 入口 | 看什么 |
 |---|---|
 | [研究路线：翻译、推演、修复、继承](docs/route-analysis.md) | 为什么做、怎样写译稿、下一轮交付什么、怎样判断是否节省作者时间 |
+| [作者工作稿：下落、过房、修后文](cases/hotel_edge/README.md) | 先读哪几个数，哪条约束可以放开，怎样验证自己的修改 |
+| [R4i–k 速度图该在哪里读](results/translation/impulse-report.md) | 相同的松向次数、面积与接触，为什么仍能多走 2.17 像素 |
+| [R4b–h 翻译演练](results/translation/dry-report.md) · [独立翻译的准备](docs/translation-pilot.md) | 自动标注能做什么；怎样比较两份分段不同的译稿 |
 | [R4a 优化者工作表](results/worksheet/report.md) | 改观测、撤假设、查失配、反求时刻、标出需要重测的字段 |
 | [R3 移动块相位](results/phase_use/report.md) | 同一章时离泡，为什么有人能过、有人不能 |
 | [R2 联合起点区域](results/regions/report.md) | 早入梦需要多少高度，为什么入口太高仍可能成功 |
@@ -29,6 +32,9 @@ Python 3.13 下测试。以下不需要游戏或私有模拟器：
 
 ```sh
 pip install z3-solver pytest
+python -m cases.hotel_edge --ticks 14       # 少一步能否出房，后文需要在哪次更新取用状态
+python -m cases.hotel_edge.drop             # 提前下落与下一个台沿是否相容
+python -m cases.hotel_edge.cancel           # 取消保速后还要不要恢复余量
 python -m cases.ridge_phase --exit 4870 --trigger 4852
 python -m cases.summit_parent.query --at 83
 python -m cases.city_rejoin                # 从抓跳前的位置反推松向窗口，核对后文反例
