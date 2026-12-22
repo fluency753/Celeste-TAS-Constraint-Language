@@ -4,8 +4,9 @@
 [R2 区域](../results/regions/report.md)、[R3 相位](../results/phase_use/report.md)已做开发校准。
 [R4a 工作表](../results/worksheet/report.md)已复算三组回执。R4b–k 已有[作者工作稿](../cases/hotel_edge/README.md)、
 [分时积分](../results/translation/impulse-report.md)及[程序判卷演练](../results/translation/dry-report.md)。
-**R4 尚未验收，先做细节优化小试。** [P1](../results/detail_pilot/report.md)两份局部译稿、三位读者已跑，
-只给前九步不能解释后续取用。下一题换短调时，检验译者能否找对使用事件。逐层放开假设是
+**R4 尚未验收，暂不征答。** [P1](../results/detail_pilot/report.md)两份局部译稿、三位读者已跑，
+未区分提示、后文信息和选手能力。[R4l](../results/translation/reuse-report.md)已用程序复核四组父稿，
+4A 换入口会推翻原单步可用集合。下一步先查不提示事件的跨段撤回判卷。逐层放开假设是
 [长期原则](route-analysis.md#长期原则与近期工作)，[四类检查](translation-pilot.md)用于跨类别评价。
 尚无译者节时或优化者净增益的可靠对照。
 原有数学判据与[可信度规则](../spec/confidence.md)继续生效。进展与分工见[交接](handoff.md)。
