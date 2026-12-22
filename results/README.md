@@ -9,6 +9,7 @@
 
 | 要核对的问题 | 入口 | 能说明什么、不能说明什么 |
 |---|---|---|
+| 提前回冲，应该把后文修到哪？ | [R1 协议](rejoin/protocol.md) · [修订](rejoin/revision.md) · [实录](rejoin/report.md) · [查询](../ctcl/rejoin.py) | `python -m cases.city_rejoin`。原时刻是观测；按抓跳决定是否试下一段比锁死保速恢复更合适。已知开发例，仅对本域。 |
 | 这些公式各自在什么条件下能信？ | [核对总览](verify/README.md) · [逐帧规则](verify/physics.md) · [落台](verify/landing.md) · [拉链块](verify/zip_phase.md) · [弹跳块](verify/bounce_block.md) · [理想投影](verify/moments.md) | 每条公式的适用条件、最小反例、错的方向和宁宽勿错的版本。都是抽样核对，没有证过；表里没有的公式算未核对 |
 | 高速段怎样压缩，什么条件冲突？ | [松键矩与具名约束](../ctcl/moments.py) · [1A 两墙](../cases/1a_room2_release/README.md) · [阶段 2](phase2/report.md) | 固定动作族内反求 15 种。扩域 78 种也可由保持旧松键数得到，不能单凭对全枚举的加速认定净收益 |
 | 墙角和竖直状态怎样影响接续？ | [2A 取整分支](../cases/corner_2a/README.md) · [短脉冲](../ctcl/pulse.py) · [对照](phase2/report.md) | 不能把单轴优势直接推到下房。3A 的高效筛选使用了已知答案选出的目标 |

@@ -13,6 +13,7 @@
 | 入口 | 看什么 |
 |---|---|
 | [研究路线：翻译、推演、修复、继承](docs/route-analysis.md) | 为什么做、怎样写译稿、下一轮交付什么、怎样判断是否节省作者时间 |
+| [R1 接续实录：早回冲后怎么改](results/rejoin/report.md) | 从失配反查可调窗口；保速恢复同帧为何反而漏解 |
 | [协作者审阅与阶段判据](docs/roadmap.md) | 当前判断、待复核问题、尚未过关的阶段 |
 | [结果与反例索引](results/README.md) | 按问题找证据、代码、旧试验和适用范围 |
 | [双轴落台查询](results/contact/report.md) | 从旧稿和静态台面求原时限和提前一帧的解集；含漏判和成本对照 |
@@ -25,6 +26,7 @@ Python 3.13 下测试。以下不需要游戏或私有模拟器：
 
 ```sh
 pip install z3-solver pytest
+python -m cases.city_rejoin                # 从抓跳前的位置反推松向窗口，核对后文反例
 python -m cases.1a_room2_release.route      # 从两墙和右台反求松键范围
 python -m cases.corner_2a                   # 固定末速，枚举修正分支
 python -m pytest -q tests/test_landing.py   # 双轴计数、入口偏移与边界

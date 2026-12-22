@@ -55,3 +55,24 @@ def test_launch_is_observed_not_an_air_step():
         releases(None, 2, b)
     with pytest.raises(ValueError):
         a.entry_offsets(2, 1)
+
+
+def test_city_rejoin_can_change_an_intermediate_time_and_still_deliver():
+    from cases.city_rejoin import BEFORE_B, OLD, USE, example, windows
+
+    trace = [Sample(0, ("回冲",))] + [Sample(1, ()) for _ in range(72)]
+    for mark in USE.needs:
+        for i in range(mark.inputs, len(trace)):
+            trace[i] = Sample(mark.ticks, (mark.event,) if i == mark.inputs else ())
+    trace[42] = Sample(39, ("保速恢复",))
+    assert OLD.check(trace, 1).expected.event == "保速恢复"
+    assert BEFORE_B.check(trace, 1).status == USE.check(trace, 1).status == "matched"
+    trace[60] = Sample(57, ("上冲试按",))
+    assert USE.check(trace, 1).expected.event == "有冲并上冲"
+    assert windows(50) == ((64, 86), (96, 109))
+    one, unknown = example(1)
+    assert unknown is None and {i for i, end in one if end.pixel == 242} == set(range(70, 79))
+    two, second = example()
+    assert two[0][0] == 81 and {i for i, end in two if end.pixel == 242} == set(range(78, 83))
+    assert len(second) == 50 and second[0][:2] == (105, 4)
+    assert next(end.pixel for i, n, end in second if (i, n) == (96, 1)) == 267
