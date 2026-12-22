@@ -9,6 +9,9 @@
 
 | 要核对的问题 | 入口 | 能说明什么、不能说明什么 |
 |---|---|---|
+| 不换工具能否修改路线假设？ | [R4a 工作表](worksheet/report.md) · [命令](../kit/README.md) | 同一行保留联合条件，能反求、撤销和查显式依赖。不能自动发现未声明的分支。 |
+| 只看玩家状态能否决定续接？ | [R3 相位](phase_use/report.md) · [移时对照](phase_use/shift.md) | 换启动、不换出泡章时仍可改变成败；区间只适用于已测后文。 |
+| 入口可以改在哪里？ | [R2 联合区域](regions/report.md) · [反求](../ctcl/regions.py) | 分离两轴的积分，保留同一按法的联合区域。入口净空假设存在漏报。 |
 | 提前回冲，应该把后文修到哪？ | [R1 协议](rejoin/protocol.md) · [修订](rejoin/revision.md) · [实录](rejoin/report.md) · [查询](../ctcl/rejoin.py) | `python -m cases.city_rejoin`。原时刻是观测；按抓跳决定是否试下一段比锁死保速恢复更合适。已知开发例，仅对本域。 |
 | 这些公式各自在什么条件下能信？ | [核对总览](verify/README.md) · [逐帧规则](verify/physics.md) · [落台](verify/landing.md) · [拉链块](verify/zip_phase.md) · [弹跳块](verify/bounce_block.md) · [理想投影](verify/moments.md) | 每条公式的适用条件、最小反例、错的方向和宁宽勿错的版本。都是抽样核对，没有证过；表里没有的公式算未核对 |
 | 高速段怎样压缩，什么条件冲突？ | [松键矩与具名约束](../ctcl/moments.py) · [1A 两墙](../cases/1a_room2_release/README.md) · [阶段 2](phase2/report.md) | 固定动作族内反求 15 种。扩域 78 种也可由保持旧松键数得到，不能单凭对全枚举的加速认定净收益 |

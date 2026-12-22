@@ -13,6 +13,9 @@
 | 入口 | 看什么 |
 |---|---|
 | [研究路线：翻译、推演、修复、继承](docs/route-analysis.md) | 为什么做、怎样写译稿、下一轮交付什么、怎样判断是否节省作者时间 |
+| [R4a 优化者工作表](results/worksheet/report.md) | 改观测、撤假设、查失配、反求时刻、标出需要重测的字段 |
+| [R3 移动块相位](results/phase_use/report.md) | 同一章时离泡，为什么有人能过、有人不能 |
+| [R2 联合起点区域](results/regions/report.md) | 早入梦需要多少高度，为什么入口太高仍可能成功 |
 | [R1 接续实录：早回冲后怎么改](results/rejoin/report.md) | 从失配反查可调窗口；保速恢复同帧为何反而漏解 |
 | [协作者审阅与阶段判据](docs/roadmap.md) | 当前判断、待复核问题、尚未过关的阶段 |
 | [结果与反例索引](results/README.md) | 按问题找证据、代码、旧试验和适用范围 |
@@ -26,6 +29,8 @@ Python 3.13 下测试。以下不需要游戏或私有模拟器：
 
 ```sh
 pip install z3-solver pytest
+python -m cases.ridge_phase --exit 4870 --trigger 4852
+python -m cases.summit_parent.query --at 83
 python -m cases.city_rejoin                # 从抓跳前的位置反推松向窗口，核对后文反例
 python -m cases.1a_room2_release.route      # 从两墙和右台反求松键范围
 python -m cases.corner_2a                   # 固定末速，枚举修正分支

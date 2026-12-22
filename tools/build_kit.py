@@ -35,6 +35,7 @@ VENDOR = {
         ("阶段 0 实测：速度 240", "实测：速度 240"),
     ]},
     "physics.py": {},
+    "worksheet.py": {},
     "constants.py": {"strip": ["SOURCE"], "replace": [
         ("每个数都带出处：开发者 2018 年公开的 Player.cs（NoelFB/Celeste，MIT 许可）。\n"
          "这里只记\"名字、字面值、行号\"，不拷贝源码。公开版是 2018 年的，和现行游戏\n"

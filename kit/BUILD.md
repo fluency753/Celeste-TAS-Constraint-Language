@@ -17,9 +17,10 @@ python tools/build_kit.py --out <一个空目录> --date 2026-12-21
 
 打包脚本做的事：
 
-1. 从 `ctcl/` 只取 7 个模块：`float32`、`physics`、`constants`、`moments`、`landing`、`zip_phase`、`bounce_block`。
+1. 从 `ctcl/` 取 `float32`、`physics`、`constants`、`moments`、`landing`、`zip_phase`、`bounce_block`，
+   另带不含物理或题目数据的 `worksheet` 整数反求。它只计算输入的条件，不为所填公式背书。
 2. 去掉其中没核对过的函数：`moments.correct_right`（触发条件没核对）；`zip_phase` 的 `position`、`delay`、`trigger_by`、
-   `forecast`、`Activation`（`position` 在大坐标上有反例，后几个依赖它）；`constants.SOURCE`。
+   `forecast`、`Activation`（`position` 在大坐标上有反例；反查已改用 `track`，仍只开放原有首程接口）；`constants.SOURCE`。
 3. 把模块说明里指向仓库其他文件的话换成包内的说法。要换的原文必须恰好出现一次，源码改了打包就会失败，逼着重新看一遍。
 4. 加上本目录的 `README.md`、`run.py`、`formulas.json`、`ctk/`、`examples/`；由 `formulas.json` 生成 `FORMULAS.md`；
    把每个例子跑一遍，存成自检用的期望输出。
@@ -48,7 +49,7 @@ python tools/build_kit.py --out <一个空目录> --date 2026-12-21
 `tests/test_kit.py`：能组装；自检通过；没核对的函数确实不在包里；泄漏检查能抓到故意放进去的房间编号、提交号等；
 在只读目录里能跑；两轴分开带剪枝的穷举和逐条硬算的结果一样；包里的公式和仓库里的逐值相同。
 
-## 对模拟器的抽查
+## 原版对模拟器的抽查（不含 R4 新接口）
 
 包里新写的只有查询层（空中穷举、拿记录核对），物理规则没有新增。查询层对私有模拟器 `2026-12-21T07:06:12Z` 抽查过（都是实测、抽样）：
 
@@ -62,4 +63,4 @@ python tools/build_kit.py --out <一个空目录> --date 2026-12-21
 ## 还没做的
 
 - 有风的房间：空中穷举不支持，只有落台查询的 `drift`。
-- 冲突清单（"哪几个条件互相冲突"）目前只有每个轴各自的"差多少"，没有跨段的。
+- `worksheet` 允许显式写跨段条件，但不会自动发现依赖、接触分支或生成正确的条件。

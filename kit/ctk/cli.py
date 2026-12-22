@@ -102,6 +102,12 @@ def cmd_trace_check(arg):
     return trace.check(arg["start"], arg["frames"], float(arg.get("tol", 0.0)))
 
 
+def cmd_worksheet(arg):
+    from .core.worksheet import query
+    return dict(query(arg), note="只检查给出的关系。区间为整数闭区间；partial 含未核对分支。"
+                "issues 按条件顺序列出，若首项未知，不能把后面的冲突认作首因。变更后应回放。")
+
+
 def _frac(v):
     return v if isinstance(v, int) else Fraction(str(v)) if isinstance(v, str) else Fraction(v)
 
@@ -192,6 +198,7 @@ def cmd_selftest(arg):
 
 
 COMMANDS = {"formulas": cmd_formulas, "air-run": cmd_air_run, "air-reach": cmd_air_reach, "trace-check": cmd_trace_check,
+            "worksheet": cmd_worksheet,
             "landing": cmd_landing, "zip": cmd_zip, "bounce": cmd_bounce, "selftest": cmd_selftest}
 
 

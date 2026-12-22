@@ -1,7 +1,8 @@
 # 当前判断与阶段验收
 
-**2026-12-22 · [优化者研究路线](route-analysis.md)** 为当前工作顺序。[R1 接续样板](../results/rejoin/report.md)
-已完成同房开发校准：旧稿发生时刻不等于后文要求。下一步 R2 反推入口，R3 追踪机关；先用已曝光材料校准。
+**2026-12-22 · [优化者研究路线](route-analysis.md)** 为当前工作顺序。[R1 接续](../results/rejoin/report.md)、
+[R2 区域](../results/regions/report.md)、[R3 相位](../results/phase_use/report.md)已做开发校准。
+[R4a 工作表](../results/worksheet/report.md)已复算三组回执。接下来测旧稿翻译，而不是把算术核对当 LLM 增益。
 原有数学判据与[可信度规则](../spec/confidence.md)继续生效。进展与分工见[交接](handoff.md)。
 
 ## 上轮审阅背景

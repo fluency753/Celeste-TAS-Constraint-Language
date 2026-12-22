@@ -100,7 +100,7 @@ def test_large_landing_domain_is_unknown_not_zero(kit):
 def test_unverified_functions_are_not_shipped(kit):
     core = os.path.join(kit, "ctk", "core")
     assert sorted(os.listdir(core)) == ["__init__.py", "bounce_block.py", "constants.py", "float32.py",
-                                         "landing.py", "moments.py", "physics.py", "zip_phase.py"]
+                                         "landing.py", "moments.py", "physics.py", "worksheet.py", "zip_phase.py"]
     text = {n: open(os.path.join(core, n), encoding="utf-8").read() for n in os.listdir(core)}
     assert "def track" in text["zip_phase.py"] and "def touches" in text["zip_phase.py"]
     for gone in ("def position", "def delay", "def trigger_by", "def forecast", "class Activation"):
@@ -178,6 +178,11 @@ def test_enumeration_matches_brute_force(kit):
 def test_shipped_formulas_equal_the_repository_ones(kit):
     from ctcl import bounce_block as b0, physics as p0, zip_phase as z0
     from ctk.core import bounce_block as b1, physics as p1, zip_phase as z1
+    from ctcl.worksheet import query
+    from ctk.core.worksheet import query as shipped
+    with open(os.path.join(kit, "examples", "worksheet.json"), encoding="utf-8") as f:
+        sheet = json.load(f)
+    assert shipped(sheet) == query(sheet)
     rng = random.Random(7)
     for _ in range(2000):
         v, m = rng.uniform(-400, 400), rng.choice((-1, 0, 1))
