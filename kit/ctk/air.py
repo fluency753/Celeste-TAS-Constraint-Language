@@ -4,7 +4,7 @@
 - 普通状态，这一帧结束时在空中；玩家每帧都正常更新（没有冻结帧、暂停、慢动作）。
 - 不碰任何东西：墙、地面、天花板、单向台、会动的块、弹簧等。
 - 没有风；不在太空房间；没有拿着东西。
-- 不按下（纵速可能到 160 时）；不贴墙下滑；这一段里不新按跳（空中新按跳只在土狼时间或贴墙时有效，那是换了规则）。
+- 不按下（纵速可能到 160 时）；不贴墙下滑；不发生新的起跳。持跳位不模拟按键缓冲。
 - 自动跳标记（auto_jump）在这一段里不变。
 
 横向每帧三种选择：按左、不按、按右。纵向每帧两种选择：按着跳、没按着跳。两个轴互不影响，所以分开枚举，
@@ -95,21 +95,31 @@ def layers_x(px, cx, vx, frames, moves=(-1, 0, 1), final=None, path=None, max_st
     return layers
 
 
-def layers_y(py, cy, vy, frames, var_timer=0.0, var_speed=0.0, auto_jump=False, path=None, max_states=MAX_STATES):
+def layers_y(py, cy, vy, frames, var_timer=0.0, var_speed=0.0, auto_jump=False, path=None, max_states=MAX_STATES,
+             initial_held=None):
     """纵向逐帧展开。状态是 (整数位置, 余量, 纵速, 可变跳计时)。path 同上，按脚底的整数位置算（向下为正）。"""
     p_lo, p_hi = _band(path)
     var_speed = f32(var_speed)
-    layers = [{(int(py), f32(cy), f32(vy), f32(var_timer)): (None, None, 1)}]
+    if initial_held is not None and type(initial_held) is not bool:
+        raise ValueError("initial_held 必须为布尔值；省略时持跳位可任意变化")
+    # Under a no-repress constraint, whether the key is still held affects the
+    # next move even when all physical fields match. Keep it until the last layer.
+    initial = (int(py), f32(cy), f32(vy), f32(var_timer))
+    if initial_held is not None:
+        initial += (initial_held,)
+    layers = [{initial: (None, None, 1)}]
     for i in range(1, frames + 1):
         rest, cur = frames - i, {}
         for st, (_, _, n) in layers[-1].items():
-            p, c, v, t = st
-            for held in (0, 1):
+            p, c, v, t = st[:4]
+            for held in ((0, 1) if initial_held is None or st[4] else (0,)):
                 v2, t2 = air_step_y(v, bool(held), auto_jump, t, var_speed)
                 p2, c2 = move_axis(p, c, v2)
                 if rest and not p_lo <= p2 <= p_hi:
                     continue
                 s2 = (p2, c2, v2, t2)
+                if rest and initial_held is not None:
+                    s2 += (held,)
                 old = cur.get(s2)
                 cur[s2] = (st, held, n) if old is None else (old[0], old[1], old[2] + n)
         if len(cur) > max_states:
@@ -143,6 +153,9 @@ def _ok(v, lo, hi):
 def reach_x(start, frames, spec):
     """横向：第 frames 帧能不能到指定的像素区间。返回结论、数量，到不了时给出差多少。"""
     moves = tuple(spec.get("moves", (-1, 0, 1)))
+    if (not moves or any(type(m) is not int or m not in (-1, 0, 1) for m in moves)
+            or len(set(moves)) != len(moves)):
+        raise ValueError("moves 应为不重复的 -1、0、1 的非空子集")
     final = spec.get("final")
     f_lo, f_hi = _band(final)
     layers = layers_x(start["px"], start.get("cx", 0.0), start["vx"], frames, moves, final, spec.get("path"))
@@ -172,7 +185,8 @@ def reach_y(start, frames, spec):
     final = spec.get("final")
     f_lo, f_hi = _band(final)
     layers = layers_y(start["py"], start.get("cy", 0.0), start["vy"], frames, start.get("var_timer", 0.0),
-                      start.get("var_speed", 0.0), bool(start.get("auto_jump", False)), spec.get("path"))
+                      start.get("var_speed", 0.0), bool(start.get("auto_jump", False)), spec.get("path"),
+                      initial_held=spec.get("initial_held"))
     last = layers[-1]
     hits = {s: v for s, v in last.items()
             if f_lo <= s[0] <= f_hi and _ok(s[2], spec.get("min_vy"), spec.get("max_vy"))}

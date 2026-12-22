@@ -1,6 +1,6 @@
 """拿一段逐帧记录对一遍公式：哪些帧公式和记录逐位相同，哪些帧不同、可能是什么原因。
 
-用途：在用 air-* 命令之前，先确认这一段确实满足前提。记录来自精确模拟器，由调用的人自己准备。
+用途：在用 air-* 命令之前，先看旧轨迹哪里符合投影。记录来自精确模拟器，由调用的人自己准备。
 "原因"一栏是按现象猜的，只是线索，不是结论。
 """
 
@@ -95,4 +95,5 @@ def check(start, frames, tol=0.0):
     if run_start is not None:
         clean.append([run_start, len(frames)])
     return {"frames": len(frames), "matching": len(frames) - len(rows), "clean_runs": clean, "mismatches": rows,
-            "note": "clean_runs 里的帧段公式和记录逐位相同，可以用 air-* 命令；其余帧请交给模拟器。guess 只是线索。"}
+            "note": "clean_runs 只表示所给位置与速度在指定容差内吻合。计时缺失时逐步试两种值；"
+                    "不保证整段或改键后仍满足前提。guess 只是线索。"}
