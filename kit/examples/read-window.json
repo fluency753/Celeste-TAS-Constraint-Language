@@ -1,0 +1,8 @@
+{
+  "reads": [
+    {"name":"land","at":3,"axis":"x","pixels":[17,24],"shift":6.25,"depends":["approach"],"source":"assumed contact"},
+    {"name":"rise","at":4,"axis":"y","pixels":[null,12],"shift":-3,"depends":["jump"],"source":"assumed clearance"},
+    {"name":"clear","at":6,"axis":"x","pixels":[32,null],"shift":16,"depends":["approach","jump"],"source":"assumed second edge"}
+  ],
+  "points":{"a":[14,12],"b":[16,13],"c":[16,16]}
+}

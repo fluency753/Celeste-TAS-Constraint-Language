@@ -110,7 +110,8 @@ def test_large_landing_domain_is_unknown_not_zero(kit):
 def test_unverified_functions_are_not_shipped(kit):
     core = os.path.join(kit, "ctk", "core")
     assert sorted(os.listdir(core)) == ["__init__.py", "bounce_block.py", "constants.py", "crossing.py", "float32.py",
-                                         "landing.py", "milestones.py", "moments.py", "physics.py", "surfaces.py", "translate.py", "worksheet.py",
+                                         "landing.py", "milestones.py", "moments.py", "notebook.py", "physics.py",
+                                         "read_window.py", "shelf.py", "surfaces.py", "translate.py", "worksheet.py",
                                          "zip_phase.py"]
     text = {n: open(os.path.join(core, n), encoding="utf-8").read() for n in os.listdir(core)}
     assert "def track" in text["zip_phase.py"] and "def touches" in text["zip_phase.py"]
@@ -154,6 +155,17 @@ def test_time_indexed_checks_preserve_multiplicities(kit):
     code,out = run(kit, "milestones", json.dumps(example))
     assert code == 0 and json.loads(out) == query(example)
     assert json.loads(out)["patterns"] == 11 and json.loads(out)["split"] == 1
+
+
+@pytest.mark.parametrize("command",["notebook","read-window"])
+def test_working_queries_match_public_modules(kit,command):
+    from ctcl import notebook, read_window
+
+    with open(os.path.join(kit, "examples", command+".json"), encoding="utf-8") as f:
+        example = json.load(f)
+    code,out = run(kit, command, json.dumps(example))
+    module = notebook if command=="notebook" else read_window
+    assert code==0 and json.loads(out)==json.loads(json.dumps(module.query(example)))
 
 
 def test_leak_check_catches_planted_text(kit, tmp_path):

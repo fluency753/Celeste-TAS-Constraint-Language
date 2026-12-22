@@ -7,6 +7,8 @@ from fractions import Fraction
 
 from . import air, trace
 from .core.milestones import query as milestones
+from .core.notebook import query as notebook
+from .core.read_window import query as read_window
 from .outline import outline
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -201,6 +203,7 @@ def cmd_selftest(arg):
 
 COMMANDS = {"formulas": cmd_formulas, "air-run": cmd_air_run, "air-reach": cmd_air_reach, "trace-check": cmd_trace_check,
             "worksheet": cmd_worksheet, "outline": outline, "milestones": milestones,
+            "notebook": notebook, "read-window": read_window,
             "landing": cmd_landing, "zip": cmd_zip, "bounce": cmd_bounce, "selftest": cmd_selftest}
 
 
