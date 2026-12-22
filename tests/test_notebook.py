@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from ctcl.notebook import query
+from ctcl.notebook import explain, query
 
 
 @pytest.fixture
@@ -74,3 +74,33 @@ def test_input_and_reference_safety(example):
         query(dict(record=example["record"],trial=example["trial"]))
     with pytest.raises(ValueError):
         query(dict(example,view="all"))
+
+
+def test_author_goal_can_create_a_conflict_without_changing_original(example):
+    fixed = query(example)["page"]
+    example["ask"]["goals"] = [dict(name="leave",at=4,pixels=[20,None])]
+    out = query(example)
+    assert out["page"]==fixed
+    model = out["work"]["window"]
+    assert model["geometry"]["status"]=="conflict"
+    assert model["geometry"]["conflicts"]["x"]["gap"]==pytest.approx(2)
+    assert model["release_one"]=={"leave":"open","one_way:step:3:before":"unknown"}
+    assert model["points"]["original"]["slack"]["x"]==[-3.5,1.5]
+    assert out["audit"]["checks"][-1]["name"]=="leave"
+    example["ask"]["stale_from"] = 4
+    assert query(example)["work"]["window"]["geometry"]["status"]=="unknown"
+    example["ask"]["goals"] *= 2
+    with pytest.raises(ValueError):
+        query(example)
+
+
+def test_tied_limits_and_two_independent_conflicts():
+    def gate(k,axis,pixels):
+        return dict(name=k,axis=axis,at=1,pixels=pixels,shift=0,source="test",depends=[])
+    reads = [gate("a","x",[1,None]),gate("b","x",[1,None]),gate("c","x",[None,-1])]
+    result = explain(dict(reads=reads))
+    assert result["release_one"]=={"c":"open"}
+    extra = [gate("d","y",[0,1]),gate("e","y",[4,6])]
+    assert set(explain(dict(reads=reads+extra))["release_one"].values())=={"conflict"}
+    reads[-1]["pixels"] = [None,0]
+    assert explain(dict(reads=reads))["geometry"]["marginal"]==["x"]

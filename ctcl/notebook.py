@@ -66,27 +66,85 @@ def _text(page):
     return "\n".join(lines)
 
 
+def _geometry(result):
+    """An open interval describes continuous coordinates, not attainable starts."""
+    conflicts = {}
+    marginal = []
+    for axis, band in result["bounds"].items():
+        if band["low"] is None or band["high"] is None:
+            continue
+        gap = band["low"] - band["high"]
+        if gap > 2*result["margin"]:
+            conflicts[axis] = dict(gap=gap, lower=band["lower"], upper=band["upper"])
+        elif gap >= -2*result["margin"]:
+            marginal.append(axis)
+    status = "conflict" if conflicts else "unknown" if marginal or result["pending"] else "open"
+    return dict(status=status, conflicts=conflicts, marginal=marginal)
+
+
+def explain(arg):
+    """Enrich a question with numeric gaps and single-read relaxations."""
+    result = invert(arg)
+    shape = _geometry(result)
+    result["geometry"] = shape
+    relax = {}
+    # With tied extremal reads, releasing just one of the ties cannot help.
+    for conflict in shape["conflicts"].values():
+        for names in (conflict["lower"],conflict["upper"]):
+            if len(names)==1:
+                name, = names
+                alternate = invert(dict(arg,omit=result["omitted"]+[name],points={}))
+                relax[name] = _geometry(alternate)["status"]
+    result["release_one"] = relax
+    for name, row in result["points"].items():
+        row["slack"] = {}
+        for axis,p in zip("xy",arg["points"][name]):
+            if p is None:
+                continue
+            lo,hi = (result["bounds"][axis][k] for k in ("low","high"))
+            row["slack"][axis] = [None if lo is None else p-lo, None if hi is None else hi-p]
+    return result
+
+
 def _work(page, record, ask):
-    if not isinstance(ask,dict) or set(ask)-{"start","until","stale_from","omit","points","margin","source"}:
+    if not isinstance(ask,dict) or set(ask)-{"start","until","stale_from","omit","points","margin","source","goals"}:
         raise ValueError("unexpected working option")
     at = ask["start"]
     if type(at) is not int or not 1<=at<page["inputs"]:
         raise ValueError("choose an observed origin before the end")
     x = record["frames"][at-1]["x"]
     gates = bind(page,at,x,until=ask.get("until"),stale_from=ask.get("stale_from"))
+    end = ask["until"] if ask.get("until") is not None else page["inputs"]
+    goals = ask.get("goals",[])
+    if not isinstance(goals,(tuple,list)):
+        raise ValueError("expected a list of optional horizontal goals")
+    for goal in goals:
+        if not isinstance(goal,dict) or set(goal)!={"name","at","pixels"}:
+            raise ValueError("each horizontal goal needs name, at and pixels")
+        i = goal["at"]
+        if type(i) is not int or not at<i<=end:
+            raise ValueError("goal outside the working range")
+        if not isinstance(goal["name"],str) or not goal["name"]:
+            raise ValueError("expected a named goal")
+        stale = ask.get("stale_from")
+        delta = None if stale is not None and i>=stale else record["frames"][i-1]["x"]-x
+        gates.append(dict(goal,axis="x",shift=delta,depends=["horizontal_displacement"],
+                          source="Author goal; conditional original displacement"))
+    gates.sort(key=lambda g:g["at"])
     if "source" in ask and ask["source"]!=page["source"]:
         raise ValueError("working question was bound to another source")
     omit = ask.get("omit",[])
     if not isinstance(omit,(tuple,list)) or not all(isinstance(k,str) for k in omit):
         raise ValueError("omit expects names")
     available = {r["name"] for r in gates}
+    if len(available)!=len(gates):
+        raise ValueError("duplicate goal or conflicting read name")
     if not set(omit)<=available or len(set(omit))!=len(omit):
         raise ValueError("unknown or repeated omission")
     model = None
     if available-set(omit):
-        model = invert(dict(reads=gates, omit=omit, points=ask.get("points",{"original":[x,None]}),
-                            margin=ask.get("margin",.001)))
-    end = ask.get("until") if ask.get("until") is not None else page["inputs"]
+        model = explain(dict(reads=gates, omit=omit, points=ask.get("points",{"original":[x,None]}),
+                             margin=ask.get("margin",.001)))
     return dict(source=page["source"],start=at,until=end,x=x,reads=gates,omitted=list(omit),window=model,
                 missing=[i for i in page["missing"] if at<i<=end],
                 scope="Same input indices, fixed horizontal shifts only. No window means no estimate.")

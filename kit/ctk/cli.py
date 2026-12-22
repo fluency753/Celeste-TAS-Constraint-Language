@@ -7,8 +7,7 @@ from fractions import Fraction
 
 from . import air, trace
 from .core.milestones import query as milestones
-from .core.notebook import query as notebook
-from .core.read_window import query as read_window
+from .core.notebook import query as notebook, explain as read_window
 from .outline import outline
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

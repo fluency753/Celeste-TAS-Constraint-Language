@@ -159,13 +159,13 @@ def test_time_indexed_checks_preserve_multiplicities(kit):
 
 @pytest.mark.parametrize("command",["notebook","read-window"])
 def test_working_queries_match_public_modules(kit,command):
-    from ctcl import notebook, read_window
+    from ctcl import notebook
 
     with open(os.path.join(kit, "examples", command+".json"), encoding="utf-8") as f:
         example = json.load(f)
     code,out = run(kit, command, json.dumps(example))
-    module = notebook if command=="notebook" else read_window
-    assert code==0 and json.loads(out)==json.loads(json.dumps(module.query(example)))
+    query = notebook.query if command=="notebook" else notebook.explain
+    assert code==0 and json.loads(out)==json.loads(json.dumps(query(example)))
 
 
 def test_leak_check_catches_planted_text(kit, tmp_path):

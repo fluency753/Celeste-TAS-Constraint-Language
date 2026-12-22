@@ -2,7 +2,7 @@
 import argparse
 import json
 
-from ctcl.read_window import query
+from ctcl.notebook import explain
 from . import reads
 from .freedom import prepare
 
@@ -34,7 +34,7 @@ def main():
     points = {"original":[1015.7778,-.9994]}
     if args.point:
         points["candidate"] = args.point
-    print(json.dumps(query(dict(reads=reads(),points=points,changed=args.changed,omit=args.omit)),indent=2))
+    print(json.dumps(explain(dict(reads=reads(),points=points,changed=args.changed,omit=args.omit)),indent=2))
 
 
 if __name__=="__main__":
