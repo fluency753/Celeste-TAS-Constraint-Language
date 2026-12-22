@@ -9,4 +9,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ctk.cli import main  # noqa: E402
 
 if __name__ == "__main__":
+    # Piped JSON must not depend on the host's console code page.
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if stream is not None and not stream.isatty():
+            stream.reconfigure(encoding="utf-8")
     sys.exit(main(sys.argv[1:]))

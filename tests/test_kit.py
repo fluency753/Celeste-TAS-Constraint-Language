@@ -38,6 +38,16 @@ def test_selftest_and_every_example(kit):
     assert code == 1 and "error" in json.loads(out)
 
 
+def test_piped_json_is_utf8_even_with_legacy_stdio(kit):
+    with open(os.path.join(kit, "examples", "milestones.json"), encoding="utf-8") as f:
+        request = json.load(f)
+    request["reads"][0]["name"] = "第一处"
+    result = subprocess.run([sys.executable, "-B", os.path.join(kit, "run.py"), "milestones", "-"],
+                            input=json.dumps(request, ensure_ascii=False), capture_output=True,
+                            encoding="utf-8", env=dict(os.environ, PYTHONIOENCODING="ascii"), check=True)
+    assert json.loads(result.stdout)["names"][0] == "第一处"
+
+
 def test_incomplete_before_hit_is_not_earliest_or_empty(kit, monkeypatch):
     from ctk import air, cli
 

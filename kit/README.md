@@ -18,7 +18,7 @@ python3 /ctk/run.py formulas             # 列出所有公式
 python3 /ctk/run.py selftest             # 确认这台机器上算出来的和打包时一样
 ```
 
-（把 `/ctk` 换成这个目录实际挂载的位置。）只用 Python 标准库，不联网，不写文件。输出是 JSON。
+（把 `/ctk` 换成这个目录实际挂载的位置。）只用 Python 标准库，不联网，不写文件。文件和管道中的 JSON 使用 UTF-8。
 也可以在自己的 Python 程序里直接用：`sys.path.insert(0, "/ctk")`，然后 `from ctk import air`、`from ctk.core import physics`。
 `examples/` 里每条命令有一个能直接跑的例子。例子里的坐标是随手编的，不对应任何真实房间。
 
