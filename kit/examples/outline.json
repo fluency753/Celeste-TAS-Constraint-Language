@@ -1,0 +1,16 @@
+{
+  "inputs": ["R", "R", "R", "RX"],
+  "frames": [
+    {"tick":1, "x":12, "y":16, "vx":180, "vy":45, "state":"Normal", "dashes":1, "ground":false},
+    {"tick":2, "x":14.92778, "y":17, "vx":175.66666, "vy":60, "state":"Normal", "dashes":1, "ground":false},
+    {"tick":3, "x":17.78335, "y":18.25, "vx":171.33331, "vy":75, "state":"Normal", "dashes":1, "ground":false},
+    {"tick":4, "x":17.78335, "y":18.25, "vx":0, "vy":0, "state":"Dash", "dashes":0, "ground":false}
+  ],
+  "fields": [
+    {"x":12, "y":16, "movementCounter":[0,0], "forceMoveXTimer":0.01, "wallBoostTimer":0},
+    {"x":15, "y":17, "movementCounter":[-0.07222,0], "forceMoveXTimer":0, "wallBoostTimer":0},
+    {"x":18, "y":18, "movementCounter":[-0.21665,0.25], "forceMoveXTimer":0, "wallBoostTimer":0},
+    {"x":18, "y":18, "movementCounter":[-0.21665,0.25], "forceMoveXTimer":0, "wallBoostTimer":0}
+  ],
+  "platforms": [{"label":"ledge", "left":22, "right":46, "top":17}]
+}

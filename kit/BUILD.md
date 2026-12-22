@@ -18,7 +18,8 @@ python tools/build_kit.py --out <一个空目录> --date 2026-12-21
 打包脚本做的事：
 
 1. 从 `ctcl/` 取 `float32`、`physics`、`constants`、`moments`、`landing`、`zip_phase`、`bounce_block`，
-   另带不含物理或题目数据的 `worksheet` 整数反求。它只计算输入的条件，不为所填公式背书。
+   另带 `worksheet` 整数反求、`translate` 分段、`crossing` 与 `surfaces` 静态台面观测。
+   这些工具不带地图数据、不推断真实意图，不为所填公式背书。`edge_step` 的接地假设不进包。
 2. 去掉其中没核对过的函数：`moments.correct_right`（触发条件没核对）；`zip_phase` 的 `position`、`delay`、`trigger_by`、
    `forecast`、`Activation`（`position` 在大坐标上有反例；反查已改用 `track`，仍只开放原有首程接口）；`constants.SOURCE`。
 3. 把模块说明里指向仓库其他文件的话换成包内的说法。要换的原文必须恰好出现一次，源码改了打包就会失败，逼着重新看一遍。

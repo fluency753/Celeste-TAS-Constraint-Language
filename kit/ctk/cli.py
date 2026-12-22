@@ -6,6 +6,7 @@ import sys
 from fractions import Fraction
 
 from . import air, trace
+from .outline import outline
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -198,7 +199,7 @@ def cmd_selftest(arg):
 
 
 COMMANDS = {"formulas": cmd_formulas, "air-run": cmd_air_run, "air-reach": cmd_air_reach, "trace-check": cmd_trace_check,
-            "worksheet": cmd_worksheet,
+            "worksheet": cmd_worksheet, "outline": outline,
             "landing": cmd_landing, "zip": cmd_zip, "bounce": cmd_bounce, "selftest": cmd_selftest}
 
 

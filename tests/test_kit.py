@@ -99,14 +99,38 @@ def test_large_landing_domain_is_unknown_not_zero(kit):
 
 def test_unverified_functions_are_not_shipped(kit):
     core = os.path.join(kit, "ctk", "core")
-    assert sorted(os.listdir(core)) == ["__init__.py", "bounce_block.py", "constants.py", "float32.py",
-                                         "landing.py", "moments.py", "physics.py", "worksheet.py", "zip_phase.py"]
+    assert sorted(os.listdir(core)) == ["__init__.py", "bounce_block.py", "constants.py", "crossing.py", "float32.py",
+                                         "landing.py", "moments.py", "physics.py", "surfaces.py", "translate.py", "worksheet.py",
+                                         "zip_phase.py"]
     text = {n: open(os.path.join(core, n), encoding="utf-8").read() for n in os.listdir(core)}
     assert "def track" in text["zip_phase.py"] and "def touches" in text["zip_phase.py"]
     for gone in ("def position", "def delay", "def trigger_by", "def forecast", "class Activation"):
         assert gone not in text["zip_phase.py"]
     assert "correct_right" not in text["moments.py"] and "SOURCE" not in text["constants.py"]
     assert not os.path.exists(os.path.join(kit, "ctk", "core", "flight_check.py"))
+
+
+def test_outline_distinguishes_no_observation_from_no_contact(kit):
+    from ctk.outline import outline
+    with open(os.path.join(kit, "examples", "outline.json"), encoding="utf-8") as f:
+        q = json.load(f)
+    report = outline(q)
+    assert report["coverage"] == {"no_entry":1, "air_x":2, "special_state":1}
+    assert report["segments"][1]["controls"]["forced"] == [2]
+    assert report["segments"][1]["crossings"][0]["input"] == 3
+    boundary, = report["descent"]["boundaries"]
+    assert (boundary["input"], boundary["after_overlap"], boundary["clear_left"]) == (3,False,18)
+    assert not report["descent"]["has_tiles"]
+    tile_only = outline(dict(q, platforms=[], terrain=dict(x=22, y=17, solids=["##"])))
+    assert tile_only["descent"]["boundaries"][0]["kind"] == "solid"
+    assert outline(dict(q, platforms=[]))["segments"][1]["crossings"] == []
+    q["fields"][1]["x"] += 1
+    with pytest.raises(ValueError):
+        outline(q)
+    q.pop("fields")
+    assert outline(q)["descent"] is None
+    unobserved = outline(q)["segments"][1]
+    assert unobserved["controls"] is None and unobserved["crossings"] is None
 
 
 def test_leak_check_catches_planted_text(kit, tmp_path):
@@ -121,6 +145,16 @@ def test_leak_check_catches_planted_text(kit, tmp_path):
         assert [hit for hit in build_kit.leak_check(copy) if hit[0] == f"note{i}.md"], line
         os.remove(path)
     assert build_kit.leak_check(copy) == []
+
+
+def test_snapshot_names_remain_forbidden_next_to_attribute_reads(tmp_path):
+    path = tmp_path / "fields.py"
+    path.write_text('label = "字段", row.state\n', encoding="utf-8")
+    assert build_kit.leak_check(str(tmp_path)) == []
+    path.write_text('x = row.state, "snapshot.state"  # room.state\n', encoding="utf-8")
+    assert len(build_kit.leak_check(str(tmp_path))) == 2
+    (tmp_path / "info.json").write_text('{"name": "snapshot.state"}', encoding="utf-8")
+    assert len(build_kit.leak_check(str(tmp_path))) == 3
 
 
 def test_runs_from_a_read_only_directory(kit, tmp_path):
