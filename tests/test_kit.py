@@ -38,16 +38,122 @@ def test_selftest_and_every_example(kit):
     assert code == 1 and "error" in json.loads(out)
 
 
+def test_piped_json_is_utf8_even_with_legacy_stdio(kit):
+    with open(os.path.join(kit, "examples", "milestones.json"), encoding="utf-8") as f:
+        request = json.load(f)
+    request["reads"][0]["name"] = "第一处"
+    result = subprocess.run([sys.executable, "-B", os.path.join(kit, "run.py"), "milestones", "-"],
+                            input=json.dumps(request, ensure_ascii=False), capture_output=True,
+                            encoding="utf-8", env=dict(os.environ, PYTHONIOENCODING="ascii"), check=True)
+    assert json.loads(result.stdout)["names"][0] == "第一处"
+
+
+def test_incomplete_before_hit_is_not_earliest_or_empty(kit, monkeypatch):
+    from ctk import air, cli
+
+    actual = air.reach_x
+    def bounded(start, n, spec):
+        if n == 2:
+            raise air.TooMany("limit")
+        return actual(start, n, spec)
+    monkeypatch.setattr(air, "reach_x", bounded)
+    def query(span):
+        return cli.cmd_air_reach(dict(start=dict(px=0, vx=0), frames=span))
+    unknown = query(2)
+    assert unknown["status"] == "unknown" and unknown["first_found"] is None
+    result = query([2, 3])
+    assert result["status"] == "unknown" and result["earliest"] is None
+    assert result["first_found"] == 3 and result["incomplete_frames"] == [2]
+    assert query([1, 3])["earliest"] == 1
+    assert cli.cmd_air_reach(dict(start=dict(px=0, vx=0), frames=1, x=dict(final=[9, 9])))["status"] == "empty"
+
+
+def test_no_repress_keeps_control_memory_until_the_end(kit):
+    from ctk import air, cli
+
+    start = dict(px=0, py=0, vx=0, vy=-90)
+    for n in range(1, 9):
+        for held in (True, False):
+            expected = {}
+            for k in range(n+1 if held else 1):
+                y = air.run(start, [(0, i < k) for i in range(n)])[-1]
+                end = tuple(y[key] for key in ("py", "cy", "vy", "var_timer"))
+                expected[end] = expected.get(end, 0)+1
+            result, layers, hits = air.reach_y(start, n, {"initial_held": held})
+            assert {s: data[2] for s, data in hits.items()} == expected
+            assert result["plans"] == (n+1 if held else 1)
+            for state in hits:
+                plan = air.backtrack(layers, state)
+                assert plan == sorted(plan, reverse=True)
+    q = dict(start=dict(start, vy=0, cy=-.0625), frames=2, x=dict(moves=[0]),
+             y=dict(final=[1, 1], min_vy=22, max_vy=23))
+    assert cli.cmd_air_reach(q)["by_frames"]["2"]["samples"] == [["1", "1,J"]]
+    q["y"]["initial_held"] = True
+    assert cli.cmd_air_reach(q)["status"] == "empty"
+    with pytest.raises(ValueError):
+        cli.cmd_air_reach(dict(q, start={"px": 0, "vx": 0}))
+    with pytest.raises(ValueError):
+        cli.cmd_air_reach(dict(q, x={"moves": [0, 0]}))
+
+
+def test_large_landing_domain_is_unknown_not_zero(kit):
+    from ctk import cli
+    query = dict(flight=dict(x=0, vx=400, steps=24), fall=dict(y=0, vy=0),
+                 platform=dict(left=20, right=30, top=10))
+    result = cli.cmd_landing(query)
+    assert result["status"] == "unknown" and result["count"] is None
+    query["holds"] = []
+    with pytest.raises(ValueError):
+        cli.cmd_landing(query)
+
+
 def test_unverified_functions_are_not_shipped(kit):
     core = os.path.join(kit, "ctk", "core")
-    assert sorted(os.listdir(core)) == ["__init__.py", "bounce_block.py", "constants.py", "float32.py",
-                                         "landing.py", "moments.py", "physics.py", "zip_phase.py"]
+    assert sorted(os.listdir(core)) == ["__init__.py", "bounce_block.py", "constants.py", "crossing.py", "float32.py",
+                                         "landing.py", "milestones.py", "moments.py", "physics.py", "surfaces.py", "translate.py", "worksheet.py",
+                                         "zip_phase.py"]
     text = {n: open(os.path.join(core, n), encoding="utf-8").read() for n in os.listdir(core)}
     assert "def track" in text["zip_phase.py"] and "def touches" in text["zip_phase.py"]
     for gone in ("def position", "def delay", "def trigger_by", "def forecast", "class Activation"):
         assert gone not in text["zip_phase.py"]
     assert "correct_right" not in text["moments.py"] and "SOURCE" not in text["constants.py"]
     assert not os.path.exists(os.path.join(kit, "ctk", "core", "flight_check.py"))
+
+
+def test_outline_distinguishes_no_observation_from_no_contact(kit):
+    from ctk.outline import outline
+    with open(os.path.join(kit, "examples", "outline.json"), encoding="utf-8") as f:
+        q = json.load(f)
+    report = outline(q)
+    assert report["coverage"] == {"no_entry":1, "air_x":2, "special_state":1}
+    assert report["segments"][1]["controls"]["forced"] == [2]
+    assert report["segments"][1]["crossings"][0]["input"] == 3
+    boundary, = report["descent"]["boundaries"]
+    assert (boundary["input"], boundary["after_overlap"], boundary["clear_left"]) == (3,False,18)
+    assert not report["descent"]["has_tiles"]
+    info = outline(dict(q, assumed_tops=q["platforms"], platforms=None))
+    assert info["descent"]["has_assumed"] and not info["descent"]["has_one_way"]
+    assert info["descent"]["boundaries"] == [dict(boundary,kind="assumed")]
+    assert info["segments"][1]["crossings"] is None
+    tile_only = outline(dict(q, platforms=[], terrain=dict(x=22, y=17, solids=["##"])))
+    assert tile_only["descent"]["boundaries"][0]["kind"] == "solid"
+    assert outline(dict(q, platforms=[]))["segments"][1]["crossings"] == []
+    q["fields"][1]["x"] += 1
+    with pytest.raises(ValueError):
+        outline(q)
+    q.pop("fields")
+    assert outline(q)["descent"] is None
+    unobserved = outline(q)["segments"][1]
+    assert unobserved["controls"] is None and unobserved["crossings"] is None
+
+
+def test_time_indexed_checks_preserve_multiplicities(kit):
+    from ctcl.milestones import query
+    with open(os.path.join(kit, "examples", "milestones.json"), encoding="utf-8") as f:
+        example = json.load(f)
+    code,out = run(kit, "milestones", json.dumps(example))
+    assert code == 0 and json.loads(out) == query(example)
+    assert json.loads(out)["patterns"] == 11 and json.loads(out)["split"] == 1
 
 
 def test_leak_check_catches_planted_text(kit, tmp_path):
@@ -62,6 +168,16 @@ def test_leak_check_catches_planted_text(kit, tmp_path):
         assert [hit for hit in build_kit.leak_check(copy) if hit[0] == f"note{i}.md"], line
         os.remove(path)
     assert build_kit.leak_check(copy) == []
+
+
+def test_snapshot_names_remain_forbidden_next_to_attribute_reads(tmp_path):
+    path = tmp_path / "fields.py"
+    path.write_text('label = "字段", row.state\n', encoding="utf-8")
+    assert build_kit.leak_check(str(tmp_path)) == []
+    path.write_text('x = row.state, "snapshot.state"  # room.state\n', encoding="utf-8")
+    assert len(build_kit.leak_check(str(tmp_path))) == 2
+    (tmp_path / "info.json").write_text('{"name": "snapshot.state"}', encoding="utf-8")
+    assert len(build_kit.leak_check(str(tmp_path))) == 3
 
 
 def test_runs_from_a_read_only_directory(kit, tmp_path):
@@ -119,6 +235,11 @@ def test_enumeration_matches_brute_force(kit):
 def test_shipped_formulas_equal_the_repository_ones(kit):
     from ctcl import bounce_block as b0, physics as p0, zip_phase as z0
     from ctk.core import bounce_block as b1, physics as p1, zip_phase as z1
+    from ctcl.worksheet import query
+    from ctk.core.worksheet import query as shipped
+    with open(os.path.join(kit, "examples", "worksheet.json"), encoding="utf-8") as f:
+        sheet = json.load(f)
+    assert shipped(sheet) == query(sheet)
     rng = random.Random(7)
     for _ in range(2000):
         v, m = rng.uniform(-400, 400), rng.choice((-1, 0, 1))

@@ -6,11 +6,13 @@ import sys
 from fractions import Fraction
 
 from . import air, trace
+from .core.milestones import query as milestones
+from .outline import outline
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-AIR_NOTE = ("前提：这一段每帧都是普通状态、在空中、不碰任何东西、没有风、不按下、不新按跳。"
-            "先用 trace-check 在一段模拟器记录上确认前提成立；这里的每个结论都要放进模拟器再验一次。")
+AIR_NOTE = ("普通空中、无接触和风、不按下。持跳位只影响纵向更新；不模拟起跳、缓冲或换键。"
+            "trace-check 只核对给定记录，不能证明其他按法满足前提。每条候选要再模拟。")
 
 
 def _compress(frames):
@@ -58,11 +60,16 @@ def cmd_air_run(arg):
 
 def cmd_air_reach(arg):
     start, xs, ys = arg["start"], arg.get("x") or {}, arg.get("y") or {}
+    if ("py" in start) != ("vy" in start) or (ys and "py" not in start):
+        raise ValueError("纵向约束需要起点 py 和 vy；只查横向时同时省略 py、vy 和 y")
     span = arg["frames"]
     lo, hi = (span, span) if isinstance(span, int) else span
-    if not 1 <= lo <= hi <= 120:
+    if type(lo) is not int or type(hi) is not int or not 1 <= lo <= hi <= 120:
         raise ValueError("frames 要在 1 到 120 之间")
     samples, out, earliest = int(arg.get("samples", 3)), {}, None
+    if samples < 0:
+        raise ValueError("samples 不能为负")
+    missing = []
     for n in range(lo, hi + 1):
         item = {}
         try:
@@ -70,6 +77,7 @@ def cmd_air_reach(arg):
             ry, ly, hy = air.reach_y(start, n, ys) if "py" in start else ({"feasible": True, "states": 1, "plans": 1, "skipped": "没给纵向起点"}, None, {})
         except air.TooMany as e:
             out[str(n)] = {"incomplete": str(e), "note": "没有算完，不能当作不可达。缩小 final 区间或加 path 的界再试。"}
+            missing.append(n)
             continue
         item["x"], item["y"] = rx, ry
         item["joint_states"] = rx["states"] * ry["states"]
@@ -79,16 +87,27 @@ def cmd_air_reach(arg):
         if item["joint_states"] and samples:
             xplans = [air.backtrack(lx, s) for s in sorted(hx)[:samples]]
             yplans = [air.backtrack(ly, s) for s in sorted(hy)[:samples]] if ly else [[0] * n]
+            from itertools import islice, product
             item["samples"] = [_compress([_keys(m, h) for m, h in zip(xp, yp)])
-                               for xp, yp in zip(xplans, yplans * len(xplans))][:samples]
+                               for xp, yp in islice(product(xplans, yplans), samples)]
         out[str(n)] = item
-    return {"earliest": earliest, "by_frames": out, "note": AIR_NOTE,
-            "reading": "earliest 是区间里最早可行的帧数；为 null 表示区间里都不可行（在前提之内穷举过）。"
-                       "不可行的帧数看 x、y 各自的 why 和 short_px：那就是挡住它的条件和差的像素。"}
+    unknown = bool(missing) and (earliest is None or missing[0] < earliest)
+    status = "unknown" if unknown else "found" if earliest is not None else "empty"
+    return {"status": status, "earliest": None if unknown else earliest, "first_found": earliest,
+            "incomplete_frames": missing, "by_frames": out, "note": AIR_NOTE,
+            "reading": {"unknown": "更早或全部时限未算完。first_found 只是已找到的时刻，不能认定最早或无解。",
+                        "found": "earliest 是所查模型和时限内的最早命中；其他未完成的时限仍然未知。",
+                        "empty": "所查模型区间内未命中，不代表真实路线无解。"}[status]}
 
 
 def cmd_trace_check(arg):
     return trace.check(arg["start"], arg["frames"], float(arg.get("tol", 0.0)))
+
+
+def cmd_worksheet(arg):
+    from .core.worksheet import query
+    return dict(query(arg), note="只检查给出的关系。区间为整数闭区间；partial 含未核对分支。"
+                "issues 按条件顺序列出，若首项未知，不能把后面的冲突认作首因。变更后应回放。")
 
 
 def _frac(v):
@@ -108,7 +127,9 @@ def cmd_landing(arg):
                 float(fa.get("jump_speed", 0.0)), bool(fa.get("auto", False)))
     envelope = arg.get("envelope", "outer")
     query = Landing(flight, fall, int(pl["left"]), int(pl["right"]), int(pl["top"]), envelope, _frac(arg.get("drift", 0)))
-    holds = [tuple(h) for h in arg["holds"]] if arg.get("holds") else list(product((0, 1), repeat=steps))
+    if "holds" not in arg and steps > 16:
+        return {"status": "unknown", "count": None, "incomplete": "持跳全枚举超过 16 步，请显式给出 holds 或拆段。"}
+    holds = [tuple(h) for h in arg["holds"]] if "holds" in arg else list(product((0, 1), repeat=steps))
     floor = arg.get("min_speed")
     result = query.solve(holds, None if floor is None else _frac(floor))
     shown = []
@@ -117,8 +138,8 @@ def cmd_landing(arg):
             break
         shown.append({"jump_held": list(held), "release_forward": list(released)})
     return {"envelope": envelope, "count": result.count, "nearest_entry_shift": result.shift, "samples": shown,
-            "reading": "count 是在最后一步正好落到台面上的按法数。envelope=outer 时真实能落的一定在里面（只会多报）；"
-                       "inner 时报出来的一定真能落（只会少报）。count 为 0 且 envelope=outer，才可以在前提之内说落不上。"
+            "reading": "count 是模型内末步落台的按法数。outer 和 inner 只按抽样偏差调整判定线；"
+                       "不能据此硬排除或确认实际按法，尤其是新接触、改变跳键和末速下限。"
                        "nearest_entry_shift 是让模型有解的最小入口整像素平移（横, 纵），为 null 不代表游戏里无解。",
             "note": "坐标要先变成前进方向为正：向左飞时把所有横坐标取负，台面 [left, right) 变成 [-right, -left)。"
                     "只核对过静止的实心台面。前提见 formulas 的 landing。"}
@@ -179,6 +200,7 @@ def cmd_selftest(arg):
 
 
 COMMANDS = {"formulas": cmd_formulas, "air-run": cmd_air_run, "air-reach": cmd_air_reach, "trace-check": cmd_trace_check,
+            "worksheet": cmd_worksheet, "outline": outline, "milestones": milestones,
             "landing": cmd_landing, "zip": cmd_zip, "bounce": cmd_bounce, "selftest": cmd_selftest}
 
 

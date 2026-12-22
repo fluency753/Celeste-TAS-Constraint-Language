@@ -67,6 +67,8 @@ def test_stepwise_track_differs_at_large_coordinates():
     block = Zip(73704, -10416, 32, 16, 73848, -10416)
     assert block.position(19) == (73732, -10416)
     assert block.track(19) == (73731, -10416)
+    assert block.delay(28) == 20
+    assert block.trigger_by(100, 28) == 80
     assert [age for age in range(38) if block.track(age) != block.position(age)] == [19]
     with pytest.raises(ValueError):
         block.track(38)

@@ -99,11 +99,11 @@ class Zip:
         return self._track[age]
 
     def delay(self, pixels=1):
-        """至少有一轴离开原位 pixels 像素所需的更新数。域内不可达返回 None。"""
+        """按单精度首程表反查至少一轴移动 pixels 像素的更新数。域内不可达返回 None。"""
         if type(pixels) is not int or pixels < 1:
             raise ValueError("需要正整数位移")
         for age in range(8, 38):
-            x, y = self.position(age)
+            x, y = self.track(age)
             if max(abs(x-self.x), abs(y-self.y)) >= pixels:
                 return age
         return None

@@ -1,0 +1,9 @@
+{
+  "values": {"leave": 40, "start": 29},
+  "rows": {"direct": {"wait": 0}, "later": {"wait": 5}},
+  "checks": [
+    {"name": "timing", "terms": {"leave": 1, "start": -1, "wait": 1},
+     "band": [12, 15], "source": "假设：沿用同一取用动作", "back": "检查实体实际启动时刻"}
+  ],
+  "solve": {"field": "start", "range": [20, 40]}
+}

@@ -35,6 +35,11 @@ VENDOR = {
         ("阶段 0 实测：速度 240", "实测：速度 240"),
     ]},
     "physics.py": {},
+    "worksheet.py": {},
+    "milestones.py": {},
+    "translate.py": {},
+    "crossing.py": {},
+    "surfaces.py": {},
     "constants.py": {"strip": ["SOURCE"], "replace": [
         ("每个数都带出处：开发者 2018 年公开的 Player.cs（NoelFB/Celeste，MIT 许可）。\n"
          "这里只记\"名字、字面值、行号\"，不拷贝源码。公开版是 2018 年的，和现行游戏\n"
@@ -175,6 +180,26 @@ def files_of(out):
             yield os.path.join(base, name)
 
 
+def _state_attributes(text):
+    """Only real Python attribute reads, never file names in strings or comments."""
+    lines = text.splitlines(keepends=True)
+    starts = [0]
+    for line in lines:
+        starts.append(starts[-1]+len(line))
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return set()
+    ends = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and node.attr == "state" and isinstance(node.ctx, ast.Load):
+            i = node.end_lineno-1
+            # AST offsets count UTF-8 bytes; the scanner matches Unicode characters.
+            prefix = lines[i].encode("utf-8")[:node.end_col_offset].decode("utf-8")
+            ends.add(starts[i]+len(prefix))
+    return ends
+
+
 def leak_check(out):
     found = []
     for path in files_of(out):
@@ -183,8 +208,11 @@ def leak_check(out):
             continue
         with open(path, encoding="utf-8") as f:
             text = f.read()
+        attrs = _state_attributes(text) if path.endswith(".py") and ".state" in text else set()
         for pattern, why in FORBIDDEN:
             for m in re.finditer(pattern, text):
+                if m.group() == ".state" and m.end() in attrs:
+                    continue
                 found.append((os.path.relpath(path, out), why, text[max(0, m.start() - 12):m.end() + 12].replace("\n", " ")))
     return found
 
