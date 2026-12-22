@@ -48,6 +48,17 @@ def test_piped_json_is_utf8_even_with_legacy_stdio(kit):
     assert json.loads(result.stdout)["names"][0] == "第一处"
 
 
+def test_kit_normalizes_checkout_line_endings(kit, tmp_path):
+    for path in build_kit.files_of(kit):
+        with open(path, "rb") as src:
+            assert b"\r" not in src.read()
+    source = tmp_path / "mixed.txt"
+    target = tmp_path / "copy.txt"
+    source.write_bytes("第一处\r\nsecond\n".encode())
+    build_kit._copy_text(source, target)
+    assert target.read_bytes() == "第一处\nsecond\n".encode()
+
+
 def test_incomplete_before_hit_is_not_earliest_or_empty(kit, monkeypatch):
     from ctk import air, cli
 
