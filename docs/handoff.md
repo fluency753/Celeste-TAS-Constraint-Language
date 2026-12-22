@@ -10,6 +10,22 @@
 
 ---
 
+## 2026-12-22 · SheKong 与 gpt-6.3-astra / xhigh · R4m–r 作者工作稿
+
+- **完成**：[2A 工作稿](../cases/ledge_chain/README.md)和[接触、自由位与计时](../results/transfer/ledge-report.md)。
+  给定已改前房，提前首冲时 16 步差 0.0485 px，回到再前一步调整下降后，七条短改与另外 60 条代表
+  均零死到历史 4999。较新版没有取得额外提前。无新实机、选手或正式工具对照。
+- **可用**：[notebook、read-window](../kit/README.md#旧稿里哪一步限制了位置) 读静态边界、反求、
+  试撤条件和查失配。[四章 137 次程序读稿](../results/transfer/shelf-report.md)非独立译稿。
+  [旧探针效果排序](../results/transfer/report.md)没有显示可泛化的净收益，不随包提供。
+- **下一步**：用另一组有正反例的原稿检查“速度差何时被覆盖或保留，位移差从哪里必须重算”。
+  先验真实位置到达窗口，再让独立作者用同一稿做一次不同任务；小域简单法即可解决时不让模型猜排名。
+  不在这两版 2A 上继续追命中率，不开 R5。
+- **未核对**：横移不变、斜冲时序、快速下落、擦角和对某笔资源的需要只是带前提的工作模型。
+  不等长编辑的重对齐、动态对象、世界状态合并、模型节时与净帧收益都未验收。
+
+---
+
 ## 2026-12-22 · SheKong 与 gpt-6.3-astra / xhigh · R4l 一稿两问
 
 - **完成**：[登记](../results/translation/reuse-protocol.md)和[结果](../results/translation/reuse-report.md)。

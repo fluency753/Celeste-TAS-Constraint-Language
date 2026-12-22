@@ -1,0 +1,37 @@
+{
+  "record": {
+    "visit":"west:second","revision":"original","sampling":"world/after","start":20,
+    "inputs":["R","R","R","R"],
+    "frames":[
+      {"tick":1,"x":10,"y":6,"vx":120,"vy":90,"state":"Normal","ground":false,"dashes":0},
+      {"tick":2,"x":12,"y":8,"vx":120,"vy":0,"state":"Normal","ground":false,"dashes":0},
+      {"tick":3,"x":14,"y":8,"vx":120,"vy":0,"state":"Normal","ground":true,"dashes":1},
+      {"tick":4,"x":16,"y":9,"vx":120,"vy":60,"state":"Normal","ground":true,"dashes":1}
+    ],
+    "fields":[
+      {"x":10,"y":6,"movementCounter":[0,0]},
+      {"x":12,"y":8,"movementCounter":[0,0]},
+      {"x":14,"y":8,"movementCounter":[0,0]},
+      {"x":16,"y":9,"movementCounter":[0,0]}
+    ],
+    "platforms":[{"label":"step","left":4,"right":12,"top":8}],
+    "terrain":{"x":0,"y":0,"solids":["....","...."]}
+  },
+  "view":"both",
+  "ask":{"start":1,"points":{"original":[10,null],"left":[9,null],"right":[12,null]}},
+  "trial":{
+    "visit":"west:second","revision":"alternate","sampling":"world/after","start":19,
+    "frames":[
+      {"tick":1,"x":9,"y":6,"vx":120,"vy":90,"state":"Normal","ground":false,"dashes":0},
+      {"tick":2,"x":11,"y":8,"vx":120,"vy":0,"state":"Normal","ground":false,"dashes":0},
+      {"tick":3,"x":13,"y":8,"vx":120,"vy":0,"state":"Normal","ground":true,"dashes":1},
+      {"tick":4,"x":15,"y":8,"vx":120,"vy":0,"state":"Normal","ground":true,"dashes":1}
+    ],
+    "fields":[
+      {"x":9,"y":6,"movementCounter":[0,0]},
+      {"x":11,"y":8,"movementCounter":[0,0]},
+      {"x":13,"y":8,"movementCounter":[0,0]},
+      {"x":15,"y":8,"movementCounter":[0,0]}
+    ]
+  }
+}

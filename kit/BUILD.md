@@ -19,8 +19,10 @@ python tools/build_kit.py --out <一个空目录> --date 2026-12-21
 
 1. 从 `ctcl/` 取 `float32`、`physics`、`constants`、`moments`、`landing`、`zip_phase`、`bounce_block`，
    另带 `worksheet` 整数反求、`translate` 分段、`crossing` 与 `surfaces` 静态台面观测、
-   `milestones` 理想积分的分时分组。
-   这些工具不带地图数据、不推断真实意图，不为所填公式背书。`edge_step` 的接地假设不进包。
+   `milestones` 理想积分的分时分组，以及 `notebook`、`shelf`、`read_window` 的逐次读数与条件反算。
+   后三者只做观测与算术；同侧不保证接触，原位移不能默认跨改稿复用。它们不是经验证的碰撞公式。
+   工具不带地图数据、不推断真实意图，不为所填公式背书。`edge_step`、`effects`、`occupancy` 和
+   研究样板中的快速下落假设不进包。
 2. 去掉其中没核对过的函数：`moments.correct_right`（触发条件没核对）；`zip_phase` 的 `position`、`delay`、`trigger_by`、
    `forecast`、`Activation`（`position` 在大坐标上有反例；反查已改用 `track`，仍只开放原有首程接口）；`constants.SOURCE`。
 3. 把模块说明里指向仓库其他文件的话换成包内的说法。要换的原文必须恰好出现一次，源码改了打包就会失败，逼着重新看一遍。
@@ -28,7 +30,8 @@ python tools/build_kit.py --out <一个空目录> --date 2026-12-21
    把每个例子跑一遍，存成自检用的期望输出。
 5. **泄漏检查**：包里任何文件出现下面的东西就失败——章节和房间编号、像提交号的十六进制串、网址、上游仓库和人名模型名、
    仓库里别的目录名、"题库、盲测、案例、省几帧"一类的词、人类 TAS、反编译和程序文件、模拟器接口的名字。
-6. 写 `VERSION`：打包日期和内容指纹。指纹只由包里的文件决定，不含本仓库的提交号，免得顺着它找回这里的案例和结果。
+6. 写 `VERSION`：打包日期和内容指纹。输入文本在打包时统一输出 UTF-8、LF；指纹按实际文件字节
+   计算，不含 `VERSION` 自身和本仓库提交号。旧版按原换行复制的包可能有不同指纹，不改写历史回执。
 
 哪些函数算"核对过"以 `results/verify/` 为准。往包里加公式之前，那边要先有它的表。
 

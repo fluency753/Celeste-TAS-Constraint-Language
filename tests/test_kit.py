@@ -48,6 +48,17 @@ def test_piped_json_is_utf8_even_with_legacy_stdio(kit):
     assert json.loads(result.stdout)["names"][0] == "第一处"
 
 
+def test_kit_normalizes_checkout_line_endings(kit, tmp_path):
+    for path in build_kit.files_of(kit):
+        with open(path, "rb") as src:
+            assert b"\r" not in src.read()
+    source = tmp_path / "mixed.txt"
+    target = tmp_path / "copy.txt"
+    source.write_bytes("第一处\r\nsecond\n".encode())
+    build_kit._copy_text(source, target)
+    assert target.read_bytes() == "第一处\nsecond\n".encode()
+
+
 def test_incomplete_before_hit_is_not_earliest_or_empty(kit, monkeypatch):
     from ctk import air, cli
 
@@ -110,7 +121,8 @@ def test_large_landing_domain_is_unknown_not_zero(kit):
 def test_unverified_functions_are_not_shipped(kit):
     core = os.path.join(kit, "ctk", "core")
     assert sorted(os.listdir(core)) == ["__init__.py", "bounce_block.py", "constants.py", "crossing.py", "float32.py",
-                                         "landing.py", "milestones.py", "moments.py", "physics.py", "surfaces.py", "translate.py", "worksheet.py",
+                                         "landing.py", "milestones.py", "moments.py", "notebook.py", "physics.py",
+                                         "read_window.py", "shelf.py", "surfaces.py", "translate.py", "worksheet.py",
                                          "zip_phase.py"]
     text = {n: open(os.path.join(core, n), encoding="utf-8").read() for n in os.listdir(core)}
     assert "def track" in text["zip_phase.py"] and "def touches" in text["zip_phase.py"]
@@ -154,6 +166,17 @@ def test_time_indexed_checks_preserve_multiplicities(kit):
     code,out = run(kit, "milestones", json.dumps(example))
     assert code == 0 and json.loads(out) == query(example)
     assert json.loads(out)["patterns"] == 11 and json.loads(out)["split"] == 1
+
+
+@pytest.mark.parametrize("command",["notebook","read-window"])
+def test_working_queries_match_public_modules(kit,command):
+    from ctcl import notebook
+
+    with open(os.path.join(kit, "examples", command+".json"), encoding="utf-8") as f:
+        example = json.load(f)
+    code,out = run(kit, command, json.dumps(example))
+    query = notebook.query if command=="notebook" else notebook.explain
+    assert code==0 and json.loads(out)==json.loads(json.dumps(query(example)))
 
 
 def test_leak_check_catches_planted_text(kit, tmp_path):

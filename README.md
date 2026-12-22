@@ -13,6 +13,8 @@
 | 入口 | 看什么 |
 |---|---|
 | [研究路线：翻译、推演、修复、继承](docs/route-analysis.md) | 为什么做、怎样写译稿、下一轮交付什么、怎样判断是否节省作者时间 |
+| [2A 作者工作稿](cases/ledge_chain/README.md) · [计时、回放与对照](results/transfer/ledge-report.md) | 先用两个接触把同一入口夹住，再问少一步差多少、要往前多改哪里，以及哪些位仍可自由选择 |
+| [通用读稿和改稿核对](kit/README.md#旧稿里哪一步限制了位置) · [四章反例](results/transfer/shelf-report.md) | `notebook` 与 `read-window` 读出限制项、改条件、标记待复核、区分位移误差与实际侧别变化。不能硬删 |
 | [R4l：换入口后，旧成功名单漏掉唯一局部解](results/translation/reuse-report.md) | 4A 两个入口各 273 种单步改法；另从同一份旧稿分开反求逐步占位和末速。程序开发对照，不是新纪录 |
 | [P1：两位译者、三位读者的小试](results/detail_pilot/report.md) | 为什么前九步全部算对，三个条件都没选中整章解；怎样从后一次接触反查 |
 | [设计审查](docs/design-review.md) · [从微调到换路线](results/case_review/report.md) | 哪些是旧稿选择而非必要条件，历史改稿怎样推翻错误判据，独立翻译前还缺什么 |
@@ -35,6 +37,8 @@ Python 3.13 下测试。以下不需要游戏或私有模拟器：
 
 ```sh
 pip install z3-solver pytest
+python -m cases.ledge_chain --point 1014 -1  # 哪次读数限制 X
+python -m cases.ledge_chain --steps 16 --down --samples 1  # 查逐位选择和一条成套见证
 python -m cases.hotel_edge --ticks 14       # 少一步能否出房，后文需要在哪次更新取用状态
 python -m cases.hotel_edge.drop             # 提前下落与下一个台沿是否相容
 python -m cases.hotel_edge.cancel           # 取消保速后还要不要恢复余量

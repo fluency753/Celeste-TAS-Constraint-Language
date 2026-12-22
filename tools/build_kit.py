@@ -36,6 +36,9 @@ VENDOR = {
     ]},
     "physics.py": {},
     "worksheet.py": {},
+    "read_window.py": {},
+    "shelf.py": {},
+    "notebook.py": {},
     "milestones.py": {},
     "translate.py": {},
     "crossing.py": {},
@@ -138,7 +141,7 @@ def future_annotations(source):
 def vendor(out):
     core = os.path.join(out, "ctk", "core")
     os.makedirs(core)
-    with open(os.path.join(core, "__init__.py"), "w", encoding="utf-8") as f:
+    with open(os.path.join(core, "__init__.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write('"""核对过的公式。每个模块的适用条件见包根目录的 FORMULAS.md。"""\n')
     for name, rule in VENDOR.items():
         with open(os.path.join(ROOT, "ctcl", name), encoding="utf-8") as f:
@@ -228,6 +231,14 @@ def fingerprint(out):
     return h.hexdigest()
 
 
+def _copy_text(src, dst):
+    """Make a checkout with CRLF and one with LF produce the same shipped bytes."""
+    with open(src, encoding="utf-8") as source, open(dst, "w", encoding="utf-8", newline="\n") as dest:
+        shutil.copyfileobj(source, dest)
+    shutil.copymode(src, dst)
+    return dst
+
+
 def build(out, date):
     if os.path.exists(out):
         if os.listdir(out):
@@ -236,9 +247,10 @@ def build(out, date):
         os.makedirs(out)
     kit = os.path.join(ROOT, "kit")
     for name in ("README.md", "run.py", "formulas.json"):
-        shutil.copy(os.path.join(kit, name), os.path.join(out, name))
-    shutil.copytree(os.path.join(kit, "examples"), os.path.join(out, "examples"))
-    shutil.copytree(os.path.join(kit, "ctk"), os.path.join(out, "ctk"), ignore=shutil.ignore_patterns("__pycache__"))
+        _copy_text(os.path.join(kit, name), os.path.join(out, name))
+    for name in ("examples", "ctk"):
+        shutil.copytree(os.path.join(kit, name), os.path.join(out, name), copy_function=_copy_text,
+                        ignore=shutil.ignore_patterns("__pycache__"))
     vendor(out)
     with open(os.path.join(out, "formulas.json"), encoding="utf-8") as f:
         data = json.load(f)

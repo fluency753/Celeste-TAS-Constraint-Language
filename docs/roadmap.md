@@ -6,7 +6,9 @@
 [分时积分](../results/translation/impulse-report.md)及[程序判卷演练](../results/translation/dry-report.md)。
 **R4 尚未验收，暂不征答。** [P1](../results/detail_pilot/report.md)两份局部译稿、三位读者已跑，
 未区分提示、后文信息和选手能力。[R4l](../results/translation/reuse-report.md)已用程序复核四组父稿，
-4A 换入口会推翻原单步可用集合。下一步先查不提示事件的跨段撤回判卷。逐层放开假设是
+4A 换入口会推翻原单步可用集合。[R4m–r](../results/transfer/ledge-report.md) 从接触反求到完整输入，
+用一份条件解决两种准备时限。通用查询能列台沿，不能保证[原横移还能用](../results/transfer/shelf-report.md)。
+下一步查哪次动作会覆盖或继续使用速度。逐层放开假设是
 [长期原则](route-analysis.md#长期原则与近期工作)，[四类检查](translation-pilot.md)用于跨类别评价。
 尚无译者节时或优化者净增益的可靠对照。
 原有数学判据与[可信度规则](../spec/confidence.md)继续生效。进展与分工见[交接](handoff.md)。
