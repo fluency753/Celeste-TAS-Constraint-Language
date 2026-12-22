@@ -100,7 +100,7 @@ def test_large_landing_domain_is_unknown_not_zero(kit):
 def test_unverified_functions_are_not_shipped(kit):
     core = os.path.join(kit, "ctk", "core")
     assert sorted(os.listdir(core)) == ["__init__.py", "bounce_block.py", "constants.py", "crossing.py", "float32.py",
-                                         "landing.py", "moments.py", "physics.py", "surfaces.py", "translate.py", "worksheet.py",
+                                         "landing.py", "milestones.py", "moments.py", "physics.py", "surfaces.py", "translate.py", "worksheet.py",
                                          "zip_phase.py"]
     text = {n: open(os.path.join(core, n), encoding="utf-8").read() for n in os.listdir(core)}
     assert "def track" in text["zip_phase.py"] and "def touches" in text["zip_phase.py"]
@@ -121,6 +121,10 @@ def test_outline_distinguishes_no_observation_from_no_contact(kit):
     boundary, = report["descent"]["boundaries"]
     assert (boundary["input"], boundary["after_overlap"], boundary["clear_left"]) == (3,False,18)
     assert not report["descent"]["has_tiles"]
+    info = outline(dict(q, assumed_tops=q["platforms"], platforms=None))
+    assert info["descent"]["has_assumed"] and not info["descent"]["has_one_way"]
+    assert info["descent"]["boundaries"] == [dict(boundary,kind="assumed")]
+    assert info["segments"][1]["crossings"] is None
     tile_only = outline(dict(q, platforms=[], terrain=dict(x=22, y=17, solids=["##"])))
     assert tile_only["descent"]["boundaries"][0]["kind"] == "solid"
     assert outline(dict(q, platforms=[]))["segments"][1]["crossings"] == []
@@ -131,6 +135,15 @@ def test_outline_distinguishes_no_observation_from_no_contact(kit):
     assert outline(q)["descent"] is None
     unobserved = outline(q)["segments"][1]
     assert unobserved["controls"] is None and unobserved["crossings"] is None
+
+
+def test_time_indexed_checks_preserve_multiplicities(kit):
+    from ctcl.milestones import query
+    with open(os.path.join(kit, "examples", "milestones.json"), encoding="utf-8") as f:
+        example = json.load(f)
+    code,out = run(kit, "milestones", json.dumps(example))
+    assert code == 0 and json.loads(out) == query(example)
+    assert json.loads(out)["patterns"] == 11 and json.loads(out)["split"] == 1
 
 
 def test_leak_check_catches_planted_text(kit, tmp_path):

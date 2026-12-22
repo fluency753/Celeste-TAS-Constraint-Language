@@ -1,0 +1,6 @@
+{
+  "vx": 200,
+  "original": [0, 0, 0, 0],
+  "limit": 2,
+  "reads": [{"name": "early", "step": 1, "x": "9.6", "side": "right", "clear": 10}]
+}

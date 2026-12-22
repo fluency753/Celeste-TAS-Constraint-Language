@@ -58,13 +58,19 @@ def outline(arg):
     surfaces = [("one_way", p) for p in platforms or ()]
     if terrain is not None:
         surfaces.extend(("solid", p) for p in exposed_tops(**terrain))
+    assumed = arg.get("assumed_tops")
+    if assumed is not None:
+        if not isinstance(assumed, list):
+            raise ValueError("实体顶面需要一个列表")
+        surfaces.extend(("assumed", Platform(**row)) for row in assumed)
     positions = None
     if fields is not None:
         positions = [_position(f, obs) for f, obs in zip(fields, frames)]
     result["descent"] = None
-    if positions is not None and (terrain is not None or platforms is not None):
+    if positions is not None and any(v is not None for v in (terrain, platforms, assumed)):
         result["descent"] = descent_checks(positions, surfaces)
-        result["descent"].update(has_tiles=terrain is not None, has_one_way=platforms is not None)
+        result["descent"].update(has_tiles=terrain is not None, has_one_way=platforms is not None,
+                                 has_assumed=assumed is not None)
     coverage = Counter()
     for row in result["segments"]:
         start, end = row["first"], row["last"]

@@ -36,6 +36,7 @@ VENDOR = {
     ]},
     "physics.py": {},
     "worksheet.py": {},
+    "milestones.py": {},
     "translate.py": {},
     "crossing.py": {},
     "surfaces.py": {},
