@@ -31,6 +31,7 @@
 
 | 资料 | 能拿来做什么 | 使用限制 |
 |---|---|---|
+| [案例设计审查](case_review/report.md) · [实验设计](../docs/design-review.md) | 对比删事件、改顺序、换路、保留或消耗资源；检查局部修复是否挤掉更优方案 | 复核已存历史与失败对照，不是新增实验；提交说明不能当物理判卷 |
 | [M1 单房调时](m1/report.md) · [2A 例](../cases/retime_2a/README.md) | [按键调时](../ctcl/retime.py)和[固定出口判据](../ctcl/windows.py) | 老判据先要求本房提早，不能用于跨房剪枝 |
 | [M2 历史样例](m2/report.md) · [3A 例](../cases/relay_3a/README.md) | [历史形状](../ctcl/history.py)、[跨冲刺调时](../ctcl/relay.py)，开发反例和动作族覆盖 | 81 项有相关性，非细节优化全集；按键形状不等于路线，原样覆盖不等于求解成功率 |
 | [跨房复核](calibration/report.md) | [按后文兑现判卷](../ctcl/continuation.py) | 与 M2 的双房数据重叠。入口重对齐后的 35 例有 19 例首房未领先，不能把两次统计相加 |

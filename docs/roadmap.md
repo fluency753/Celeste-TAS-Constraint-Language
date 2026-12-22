@@ -4,7 +4,8 @@
 [R2 区域](../results/regions/report.md)、[R3 相位](../results/phase_use/report.md)已做开发校准。
 [R4a 工作表](../results/worksheet/report.md)已复算三组回执。R4b–k 已有[作者工作稿](../cases/hotel_edge/README.md)、
 [分时积分](../results/translation/impulse-report.md)及[程序判卷演练](../results/translation/dry-report.md)。
-**R4 尚未验收**：接下来准备[两份独立译稿](translation-pilot.md)，不再细化同一开发题。
+**R4 尚未验收，暂不向独立译者出题。** 先看[设计审查](design-review.md)，用[历史反例](../results/case_review/report.md)
+校验四类改法与撤销旧事件的判卷，再准备[两份独立译稿](translation-pilot.md)。不再细化同一开发题。
 当前尚无译者节时或优化者净增益的对照。
 原有数学判据与[可信度规则](../spec/confidence.md)继续生效。进展与分工见[交接](handoff.md)。
 
