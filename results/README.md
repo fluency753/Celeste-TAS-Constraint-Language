@@ -10,7 +10,8 @@
 | 要核对的问题 | 入口 | 能说明什么、不能说明什么 |
 |---|---|---|
 | 同样的按键积分会产生同样的位移吗？ | [R4i 途中读数](translation/partition-report.md) · [R4j 分组复核](translation/surface-report.md) · [R4k 生效增量](translation/impulse-report.md) | 只按末状态分组会漏掉补冲、接触和摩擦的变化。修订后仍有低速未知；不据此合并游戏回放。 |
-| 哪些部分可由旧稿先写出来？ | [R4b 十房](translation/report.md) · [R4h 程序判卷](translation/dry-report.md) · [下一步](../docs/translation-pilot.md) | 分段、按键与可见事件可自动标注。特定动作是否生效和后文是否可用仍需验证。未测独立译者。 |
+| 局部关系交给另一个作者有用吗？ | [P1 微调试跑](detail_pilot/report.md) · [登记](detail_pilot/protocol.md) | 两名译者的参数均算对九步，三个阅读条件前三均没选到整章解。单题调试，不作增益估计。 |
+| 哪些部分可由旧稿先写出来？ | [R4b 十房](translation/report.md) · [R4h 程序判卷](translation/dry-report.md) · [下一步](../docs/translation-pilot.md) | 分段、按键与可见事件可自动标注。特定动作是否生效和后文是否可用仍需验证；十房未做完整独立翻译。 |
 | 早一帧下落会不会更好？ | [R4c 单向台](translation/contact-report.md) · [R4d 两时点](translation/timing-report.md) · [R4g 上游冲突](translation/drop-report.md) | 先过上台改变下台时限，固定分支下横向要求冲突。不能推出全房无解。 |
 | 出房成功，后面死了怎么办？ | [R4e 接续](translation/transfer-report.md) · [R4f 取消保速](translation/cancel-report.md) · [工作稿](../cases/hotel_edge/README.md) | 112 条失败前缀来自四种可见入口；一处向右即可恢复原章时，不必恢复全部余量。 |
 | 不换工具能否修改路线假设？ | [R4a 工作表](worksheet/report.md) · [命令](../kit/README.md) | 同一行保留联合条件，能反求、撤销和查显式依赖。不能自动发现未声明的分支。 |
