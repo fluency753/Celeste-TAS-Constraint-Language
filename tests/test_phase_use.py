@@ -33,3 +33,15 @@ def test_no_extrapolation_or_assumed_activation():
         Outbound((sample(1), sample(0)), 0, 1, 1)
     with pytest.raises(ValueError):
         Outbound(TRACK, 2, 3, 1)
+
+
+def test_phase_window_changes_when_trigger_moves_even_at_one_clock():
+    from cases.ridge_phase import Support
+
+    timing = Support()
+    assert timing.inspect(4874, None) == "unknown"
+    assert timing.inspect(4874, 4852) == "ahead"
+    assert timing.inspect(4874, 4855) == "in_window"
+    assert timing.inspect(4870, 4852) == "behind"
+    assert list(timing.triggers(4870)) == [4849, 4850, 4851]
+    assert all(timing.inspect(4871+d, 4852+d) == "in_window" for d in range(7))
