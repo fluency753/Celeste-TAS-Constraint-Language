@@ -9,6 +9,9 @@
 
 | 要核对的问题 | 入口 | 能说明什么、不能说明什么 |
 |---|---|---|
+| 怎样用同一份条件找回历史细改？ | [2A 作者工作稿](../cases/ledge_chain/README.md) · [R4n/o/p/r](transfer/ledge-report.md) | 从 0.0485 px 的竖直缺口退回一步；7 份短改、60 份进一步构造的不同见证到同一历史章时。不是新纪录或独立作者效果。 |
+| 自动读到的台沿如何失效？ | [R4q](transfer/shelf-report.md) · [合成查询](../kit/examples/notebook.json) | 四章 137 次访问。试按中保持原横移的推论会错，不能因为实测同侧就省去复验。 |
+| 换入口后能否沿用试按效果？ | [R4m](transfer/report.md) | 18 组旧稿。唯一排序收益来自启发规则的房间，首轮建表成本超过直接试完。 |
 | 旧稿哪些条件能带到新入口？ | [R4l 一稿两问与 4A 对照](translation/reuse-report.md) · [事前规则](translation/reuse-protocol.md) | 占位与末速不是同一要求。换入口后旧成功集合与新集合不交，限给定单步域、出口和后文。 |
 | 同样的按键积分会产生同样的位移吗？ | [R4i 途中读数](translation/partition-report.md) · [R4j 分组复核](translation/surface-report.md) · [R4k 生效增量](translation/impulse-report.md) | 只按末状态分组会漏掉补冲、接触和摩擦的变化。修订后仍有低速未知；不据此合并游戏回放。 |
 | 局部关系交给另一个作者有用吗？ | [P1 微调试跑](detail_pilot/report.md) · [登记](detail_pilot/protocol.md) | 两名译者的参数均算对九步，三个阅读条件前三均没选到整章解。单题调试，不作增益估计。 |
