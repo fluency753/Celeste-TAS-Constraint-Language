@@ -23,3 +23,13 @@ def test_horizontal_choices_and_next_room_projection():
     assert sum(HOTEL.wall_step(x)==8 for x in arrivals) == 91
     with pytest.raises(ValueError):
         HOTEL.transfer(options[0][1], [0])
+
+
+def test_shortest_return_to_rest_includes_a_neutral_update():
+    from cases.hotel_edge.cancel import neutralize
+
+    assert neutralize(2) is None
+    pattern, trace = neutralize()
+    assert pattern == (1, 0, -1, 0)
+    assert trace[0] == trace[-1] and trace[2].speed == 0 and trace[2].counter > .18
+    assert all(p.pixel == 0 for p in trace)
