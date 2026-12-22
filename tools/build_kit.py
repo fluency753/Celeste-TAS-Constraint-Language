@@ -141,7 +141,7 @@ def future_annotations(source):
 def vendor(out):
     core = os.path.join(out, "ctk", "core")
     os.makedirs(core)
-    with open(os.path.join(core, "__init__.py"), "w", encoding="utf-8") as f:
+    with open(os.path.join(core, "__init__.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write('"""核对过的公式。每个模块的适用条件见包根目录的 FORMULAS.md。"""\n')
     for name, rule in VENDOR.items():
         with open(os.path.join(ROOT, "ctcl", name), encoding="utf-8") as f:
