@@ -3,7 +3,8 @@
     python tools/build_kit.py --out <输出目录> [--date 2026-12-21]
 
 做四件事：
-1. 从 ctcl/ 里只取核对过的模块，去掉其中没核对过的函数，把指向仓库其他文件的话换成包内的说法。
+1. 从 ctcl/ 里取两类模块：核对过的公式（去掉其中没核对过的函数），和只做观测与算术的模块（OBSERVE）。
+   把指向仓库其他文件的话换成包内的说法。
 2. 加上 kit/ 里的说明、查询命令和例子；由 formulas.json 生成 FORMULAS.md；由例子生成自检用的期望输出。
 3. 泄漏检查：包里不能出现房间编号、提交号、仓库地址、案例和结果目录的名字等。有一处就失败。
 4. 写 VERSION（日期和内容指纹）。指纹只由包里的文件决定，不含仓库的提交号。
@@ -75,6 +76,10 @@ VENDOR = {
     ]},
 }
 
+# 只读数、反推和比较，不含物理结论。包里的说明必须把它们和公式分开写。
+OBSERVE = ("translate.py", "crossing.py", "surfaces.py", "shelf.py", "notebook.py", "read_window.py",
+           "milestones.py", "worksheet.py")
+
 # 包里任何文件都不许出现的东西。左边是正则，右边是为什么。
 FORBIDDEN = [
     (r"(?<![0-9A-Za-z])[1-9][ABC](?![0-9A-Za-z])", "章节编号（如 4A）"),
@@ -142,7 +147,9 @@ def vendor(out):
     core = os.path.join(out, "ctk", "core")
     os.makedirs(core)
     with open(os.path.join(core, "__init__.py"), "w", encoding="utf-8", newline="\n") as f:
-        f.write('"""核对过的公式。每个模块的适用条件见包根目录的 FORMULAS.md。"""\n')
+        names = "、".join(n[:-3] for n in OBSERVE)
+        f.write(f'"""两类模块。\n\n只做观测和算术，不是物理结论：{names}。\n"""\n'
+                "# 其余是核对过的公式，每条的适用条件见包根目录的 FORMULAS.md。\n")
     for name, rule in VENDOR.items():
         with open(os.path.join(ROOT, "ctcl", name), encoding="utf-8") as f:
             text = f.read()

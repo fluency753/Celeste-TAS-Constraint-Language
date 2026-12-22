@@ -47,6 +47,25 @@ def test_dependencies_invalidate_measurements_not_independent_resets():
     assert sheet == original
 
 
+def test_omitting_a_check_makes_its_measurements_stale():
+    sheet = dict(values=dict(x=5, dash=1, travel=9),
+                 depends=dict(travel=["dash"]),
+                 checks=[dict(check("land",{"x":1},4,7),provides=["dash"]),
+                         check("corner",{"travel":1},8,None)])
+    assert query(sheet)["counts"]["match"] == 1
+    out = query(dict(sheet, omit=["land"]))
+    assert out["stale"] == ["dash","travel"] and out["unlinked"] == []
+    assert out["rows"][0]["issues"] == [{"name":"corner","status":"unknown","missing":["travel"]}]
+    # Another action supplies the same thing and its effect was measured again.
+    again = query(dict(sheet, omit=["land"], change={"dash":1,"travel":10}))
+    assert again["counts"]["match"] == 1 and again["stale"] == []
+    assert query(dict(sheet, omit=["land"], change={"dash":1}))["stale"] == ["travel"]
+    silent = dict(sheet, checks=[check("land",{"x":1},4,7), sheet["checks"][1]], omit=["land"])
+    assert query(silent)["counts"]["match"] == 1 and query(silent)["unlinked"] == ["land"]
+    with pytest.raises(ValueError):
+        query(dict(sheet, checks=[dict(check("land",{"x":1},4,7),provides=["dahs"])]))
+
+
 def test_inverse_against_direct_small_domain():
     rng = random.Random(20261222)
     for _ in range(300):

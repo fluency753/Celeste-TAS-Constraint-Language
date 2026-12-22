@@ -24,6 +24,32 @@ def test_same_horizontal_value_can_be_limited_by_two_different_actions():
     assert query(dict(reads=gates,changed=["diagonal"]))["pending"].keys()=={g["name"] for g in gates}
 
 
+def test_withdrawing_a_contact_also_withdraws_what_it_supplied():
+    gates = reads()
+    for name in ("above","right","cross","land"):
+        w = Window(gates,omit=[name])
+        assert w.check(1014.9,-2) == dict(status="unknown",outside=[],unknown=["corner"])
+        assert w.pending["corner"]["withdrawn"] == {"jump":[name],"second_dash":[name]}
+        assert w.unlinked == [] and "corner" not in w.bounds["x"]["lower"]
+    # A known violation elsewhere still refutes the conjunction.
+    assert Window(gates,omit=["cross"]).check(1016,-2)["status"]=="outside"
+    # The last read supplies nothing here, so dropping it is a plain relaxation.
+    assert Window(gates,omit=["corner"]).check(1014,-1)["status"]=="inside"
+
+
+def test_silent_or_mistyped_supply_is_reported_not_assumed_harmless():
+    plain = [{k:v for k,v in g.items() if k!="provides"} for g in reads()]
+    q = query(dict(reads=plain,omit=["land"],points={"p":[1014.9,-2]}))
+    assert q["points"]["p"]["status"]=="inside" and q["unlinked"]==["land"]
+    assert query(dict(reads=plain,omit=["corner"]))["unlinked"]==[]
+    typo = [dict(g,provides=["jmup"]) if g["name"]=="land" else g for g in reads()]
+    assert Window(typo,omit=["land"]).unlinked==["land"]
+    none = [dict(g,provides=[]) if g["name"]=="land" else g for g in reads()]
+    assert Window(none,omit=["land"]).unlinked==[]
+    with pytest.raises(ValueError):
+        Window([dict(reads()[0],provides=["a","a"])])
+
+
 def test_against_explicit_integer_checks_and_tied_extremes():
     gates = reads()
     gates.append(dict(gates[-1],name="same"))

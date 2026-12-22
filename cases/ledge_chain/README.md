@@ -28,6 +28,7 @@
 python -m cases.ledge_chain --point 1014 -1
 python -m cases.ledge_chain --point 1014 -1 --omit corner
 python -m cases.ledge_chain --point 1014 -1 --changed second_dash
+python -m cases.ledge_chain --point 1014.9 -2 --omit land
 ```
 
 `reads()` 对同一起点施加五项具名读数。每次斜向移动约 `d=240/(60√2)`。第十步左台重叠要求
@@ -39,7 +40,9 @@ Y 要让第九次移动后脚底尚未穿过，下一次穿过。合起来：
 ```
 
 `(1014,−1)` 只违反 `corner`。不再要求那次擦角，算得 `inside`；如果仍想擦角但改了后续冲刺，
-则原位移失效，答案是 `unknown`。两种操作不能混用。`bounds` 只交已知条件的交集，
+则原位移失效，答案是 `unknown`。两种操作不能混用。
+撤掉前面的落台又是另一回事：起跳和补回的冲刺都来自这次落台，所以最后一条命令里 `corner` 变成 `unknown`，
+不能算 `inside`。落台的四项读数用 `provides` 写明了这一点。`bounds` 只交已知条件的交集，
 上下界由谁给出见 `lower`、`upper`。半格和 0.001 px 裕量内待验。
 
 ## 问题二：能不能把第一次斜冲提前一次更新？
