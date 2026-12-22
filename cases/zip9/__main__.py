@@ -11,7 +11,7 @@ def main():
     print("旧稿贴块右侧，需要块横移", travel, "px")
     print("希望提前到更新", due, "时已取得该位移，最迟在更新", block.trigger_by(due, travel), "触发")
     for trigger in (39, 38):
-        x, _ = block.position(due-trigger)
+        x, _ = block.track(due-trigger)
         print(f"更新 {trigger} 触发：块左沿 X{x}，贴块中心约 X{x+block.width+4}")
     print("只对原推距假设成立。实际脚高、余量、借速、后文仍要复验。")
 
