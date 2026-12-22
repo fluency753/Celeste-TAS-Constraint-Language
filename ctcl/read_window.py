@@ -3,12 +3,20 @@
 The continuous center at a read is start[axis] + shift. Integer bounds are
 inclusive, ties are unresolved. No assertion that the branch, displacement or
 new start can be realized. Conditions are not instructions to discard trials.
+
+Omitting a read withdraws the requirement, not only its limits. A read may list
+in "provides" what later reads rely on it for; those reads become unknown.
+An omitted read that says nothing, or names what no later read depends on, is
+reported as unlinked instead of being assumed harmless.
 """
 from math import isfinite
 
 
 def _number(x):
     return type(x) in (float,int) and isfinite(x)
+
+
+_FIELDS = {"name","at","axis","pixels","shift","depends","source"}
 
 
 def _names(items):
@@ -33,10 +41,11 @@ class Window:
         self.bounds = {k:dict(low=None,high=None,lower=[],upper=[]) for k in "xy"}
         self.active = []
         seen, dependencies = set(), set()
+        withdrawn, used, open_ended = {}, set(), []
         last = 0
         for r in reads:
-            if not isinstance(r,dict) or set(r)!={"name","at","axis","pixels","shift","depends","source"}:
-                raise ValueError("need name, at, axis, pixels, shift, depends and source")
+            if not isinstance(r,dict) or not _FIELDS<=set(r)<=_FIELDS|{"provides"}:
+                raise ValueError("need name, at, axis, pixels, shift, depends and source; provides is optional")
             name, axis, shift, at = (r[k] for k in ("name","axis","shift","at"))
             if (not isinstance(name,str) or not name or name in seen or axis not in ("x","y")
                     or type(at) is not int or at<max(last,1) or (shift is not None and not _number(shift))
@@ -53,11 +62,20 @@ class Window:
                 raise ValueError("missing or reversed pixel limits")
             needs = _names(r["depends"])
             dependencies.update(needs)
+            gives = _names(r.get("provides",()))
             if name in omit:
+                if gives or "provides" not in r:
+                    open_ended.append((name,gives,len(self.active)))
+                for k in gives:
+                    withdrawn.setdefault(k,[]).append(name)
                 continue
             stale = sorted(set(changed).intersection(needs))
-            if shift is None or stale:
+            lost = {k:withdrawn[k] for k in needs if k in withdrawn}
+            used.update(lost)
+            if shift is None or stale or lost:
                 self.pending[name] = dict(changed=stale, missing=shift is None)
+                if lost:
+                    self.pending[name]["withdrawn"] = lost
                 self.active.append((name,axis,None,None))
                 continue
             low = a-.5-shift if a is not None else None
@@ -74,6 +92,9 @@ class Window:
                     limits[edge].append(name)
         if not self.active or set(changed)-dependencies or set(omit)-seen:
             raise ValueError("unknown dependency, unknown read or no active reads")
+        # No warning when nothing later remains to rely on the omitted read.
+        self.unlinked = [k for k,gives,before in open_ended
+                         if before<len(self.active) and not used.intersection(gives)]
 
     def check(self, x, y):
         """Keep both coordinates from one candidate; report ties and stale reads."""
@@ -108,5 +129,6 @@ def query(arg):
         if not isinstance(label,str) or not label or not isinstance(p,(tuple,list)) or len(p)!=2:
             raise ValueError("use named [x,y] pairs")
         results[label] = w.check(*p)
-    return dict(bounds=w.bounds, pending=w.pending, omitted=list(w.omit), margin=w.margin, points=results,
+    return dict(bounds=w.bounds, pending=w.pending, omitted=list(w.omit), unlinked=w.unlinked,
+                margin=w.margin, points=results,
                 note="Only known displacements constrain these open bounds. Ties and changed reads require replay.")

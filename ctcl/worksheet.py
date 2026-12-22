@@ -3,6 +3,8 @@
 Observed values are not requirements. Conditions apply to one row at a time;
 an optional integer inverse varies one field, holding the other inputs fixed.
 Use explicit dependencies to invalidate old measurements after an edit.
+A check may list in "provides" the fields that were only measured because it
+held. Omitting that check makes them stale unless "change" supplies them again.
 """
 from fractions import Fraction
 from math import ceil, floor
@@ -72,8 +74,9 @@ def _union(windows):
 def _rules(items):
     names = set()
     for item in items:
-        if set(_mapping(item)) != {"name", "terms", "band", "source", "back"}:
-            raise ValueError("each check needs name, terms, band, source and back")
+        if set(_mapping(item))-{"provides"} != {"name", "terms", "band", "source", "back"}:
+            raise ValueError("each check needs name, terms, band, source and back; provides is optional")
+        _names(item.get("provides", ()))
         name = item["name"]
         if not all(isinstance(item[k], str) and item[k] for k in ("name", "source", "back")) or name in names:
             raise ValueError("provide unique names, a source and a place to revisit")
@@ -142,7 +145,12 @@ def query(sheet):
     fields.update(k for reads in dependencies.values() for k in reads)
     if changes.keys()-fields:
         raise ValueError("changed field is not used by this sheet")
-    dirty = _affected(changes, dependencies)
+    if {k for r, *_ in all_rules for k in r.get("provides", ())}-fields:
+        raise ValueError("provided field is not used by this sheet")
+    # Withdrawing a requirement also withdraws what was measured on its strength.
+    lost = {k for r, *_ in all_rules if r["name"] in omitted for k in r.get("provides", ())}
+    unlinked = [r["name"] for r, *_ in all_rules if r["name"] in omitted and "provides" not in r]
+    dirty = (_affected(lost | changes.keys(), dependencies) | lost)-changes.keys()
     solve = sheet.get("solve")
     invalid = set()
     if solve is not None:
@@ -159,7 +167,7 @@ def query(sheet):
             raise ValueError("row fields must not shadow shared values")
         results.append(_row(label, {**base, **row, **changes}, rules, dirty, solve, invalid))
     counts = {key:sum(r["status"]==key for r in results) for key in ("match","outside","unknown")}
-    out = dict(counts=counts, rows=results, stale=sorted(dirty), omitted=list(omitted),
+    out = dict(counts=counts, rows=results, stale=sorted(dirty), omitted=list(omitted), unlinked=unlinked,
                checks={r["name"]:dict(source=r["source"], back=r["back"], band=r["band"]) for r, *_ in rules})
     if solve:
         union = _union(r["inverse"]["window"] for r in results if r["inverse"]["status"]=="found")
