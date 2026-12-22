@@ -20,7 +20,10 @@ def kit(tmp_path_factory):
     out = str(tmp_path_factory.mktemp("kit") / "ctk-kit")
     build_kit.build(out, "2000-01-01")
     sys.path.insert(0, out)
+    # 下面有几项会直接导入包里的模块。不关掉缓存，测试自己会在包里留下 __pycache__，后面查目录内容的两项就会失败。
+    before, sys.dont_write_bytecode = sys.dont_write_bytecode, True
     yield out
+    sys.dont_write_bytecode = before
     sys.path.remove(out)
 
 
@@ -130,6 +133,25 @@ def test_unverified_functions_are_not_shipped(kit):
         assert gone not in text["zip_phase.py"]
     assert "correct_right" not in text["moments.py"] and "SOURCE" not in text["constants.py"]
     assert not os.path.exists(os.path.join(kit, "ctk", "core", "flight_check.py"))
+
+
+def test_formulas_and_observations_are_kept_apart(kit):
+    with open(os.path.join(kit, "README.md"), encoding="utf-8") as f:
+        text = f.read()
+    formulas, _, rest = text.partition("**第二部分，只做观测和算术：**")
+    table = rest.split("\n## ")[0]
+    for name in ("outline", "notebook", "read-window", "milestones", "worksheet"):
+        assert f"| `{name}` |" in table and f"| `{name}` |" not in formulas
+    for name in ("trace-check", "air-run", "air-reach", "landing", "zip", "bounce"):
+        assert f"| `{name}` |" in formulas and f"| `{name}` |" not in table
+    core = os.path.join(kit, "ctk", "core")
+    with open(os.path.join(core, "__init__.py"), encoding="utf-8") as f:
+        intro = f.read()
+    with open(os.path.join(kit, "FORMULAS.md"), encoding="utf-8") as f:
+        listed = f.read()
+    for module in build_kit.OBSERVE:
+        assert os.path.exists(os.path.join(core, module)) and module[:-3] in intro
+        assert f"core/{module}" not in listed
 
 
 def test_outline_distinguishes_no_observation_from_no_contact(kit):
